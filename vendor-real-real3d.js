@@ -1,0 +1,201 @@
+/* Real 3D: detailed Q400 exterior, x-ray structure and system parts, built in code. Developed by Samson T.
+   Metres. x = left (+), y = up, z = forward (+). Profile measured from the app's model and set to AOM proportions. */
+window.Q4R=(function(){
+const T=()=>window.THREE,PI=Math.PI,GY=-1.61;
+const url=(p,m)=>window.Q4EMB&&Q4EMB.bin?Q4EMB.bin(p,m):p;
+const lerp=(a,b,t)=>a+(b-a)*t,cl=(x,a,b)=>Math.min(b,Math.max(a,x)),S=(a,b,x)=>{const t=cl((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+/* monotone cubic through a table sorted by falling key */
+function tab(rows){const n=rows.length,k=rows[0].length-1,X=rows.map(r=>-r[0]),M=[];
+ for(let c=1;c<=k;c++){const y=rows.map(r=>r[c]),d=[],m=[];for(let i=0;i<n-1;i++)d.push((y[i+1]-y[i])/(X[i+1]-X[i]));m[0]=d[0];m[n-1]=d[n-2];for(let i=1;i<n-1;i++)m[i]=d[i-1]*d[i]<=0?0:2/(1/d[i-1]+1/d[i]);M.push({y,m})}
+ return z=>{const x=cl(-z,X[0],X[n-1]);let i=0;while(i<n-2&&x>X[i+1])i++;const h=X[i+1]-X[i],t=(x-X[i])/h,t2=t*t,t3=t2*t;return M.map(({y,m})=>(2*t3-3*t2+1)*y[i]+(t3-2*t2+t)*h*m[i]+(-2*t3+3*t2)*y[i+1]+(t3-t2)*h*m[i+1])}}
+/* ---------- geometry helpers ---------- */
+function G(p,uv,ix){const g=new(T().BufferGeometry)(),B=T().Float32BufferAttribute;g.setAttribute('position',new B(p,3));g.setAttribute('uv',new B(uv,2));g.setIndex(ix);g.computeVertexNormals();return soft(g)}
+function soft(g,c=.35){const p=g.attributes.position.array,n=g.attributes.normal.array,m=new Map();for(let i=0;i<p.length;i+=3){const k=Math.round(p[i]*2e3)+'_'+Math.round(p[i+1]*2e3)+'_'+Math.round(p[i+2]*2e3);(m.get(k)||m.set(k,[]).get(k)).push(i)}
+ const o=n.slice();for(const v of m.values())if(v.length>1)for(const a of v){let x=0,y=0,z=0;for(const b of v)if(n[a]*n[b]+n[a+1]*n[b+1]+n[a+2]*n[b+2]>c){x+=n[b];y+=n[b+1];z+=n[b+2]}const l=Math.hypot(x,y,z)||1;o[a]=x/l;o[a+1]=y/l;o[a+2]=z/l}g.attributes.normal.array.set(o);return g}
+function grid(nu,nv,f,flip){const p=[],uv=[],ix=[];for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const r=f(i/(nu-1),j/(nv-1),i,j);p.push(r[0],r[1],r[2]);uv.push(r[3]||0,r[4]||0)}
+ for(let i=0;i<nu-1;i++)for(let j=0;j<nv-1;j++){const a=i*nv+j,b=a+1,c=a+nv,d=c+1;flip?ix.push(a,b,c,b,d,c):ix.push(a,c,b,b,c,d)}return G(p,uv,ix)}
+function merge(gs){let v=0,q=0;gs=gs.filter(Boolean).map(g=>{if(!g.index){const n=g.attributes.position.count;g.setIndex([...Array(n).keys()])}v+=g.attributes.position.count;q+=g.index.count;return g});
+ const p=new Float32Array(v*3),n=new Float32Array(v*3),u=new Float32Array(v*2),ix=new Uint32Array(q);let a=0,b=0;for(const g of gs){p.set(g.attributes.position.array,a*3);n.set(g.attributes.normal.array,a*3);if(g.attributes.uv)u.set(g.attributes.uv.array,a*2);const I=g.index.array;for(let i=0;i<I.length;i++)ix[b+i]=I[i]+a;a+=g.attributes.position.count;b+=I.length}
+ const g=new(T().BufferGeometry)(),A=T().BufferAttribute;g.setAttribute('position',new A(p,3));g.setAttribute('normal',new A(n,3));g.setAttribute('uv',new A(u,2));g.setIndex(new A(ix,1));return g}
+function mir(g){const h=g.clone(),p=h.attributes.position.array,n=h.attributes.normal.array,I=h.index.array;for(let i=0;i<p.length;i+=3){p[i]*=-1;n[i]*=-1}for(let i=0;i<I.length;i+=3){const t=I[i];I[i]=I[i+1];I[i+1]=t}return h}
+/* make a closed shape face outward */
+function ori(g){const p=g.attributes.position.array,I=g.index.array;let v=0;for(let i=0;i<I.length;i+=3){const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3;v+=p[a]*(p[b+1]*p[c+2]-p[b+2]*p[c+1])-p[a+1]*(p[b]*p[c+2]-p[b+2]*p[c])+p[a+2]*(p[b]*p[c+1]-p[b+1]*p[c])}
+ if(v<0){for(let i=0;i<I.length;i+=3){const t=I[i];I[i]=I[i+1];I[i+1]=t}const n=g.attributes.normal.array;for(let i=0;i<n.length;i++)n[i]*=-1}return g}
+const ctr=(g,x,y,z)=>{const h=g;h.translate(-x,-y,-z);ori(h);h.translate(x,y,z);return h};
+const both=g=>merge([g,mir(g)]);
+const V=(x,y,z)=>new(T().Vector3)(x,y,z);
+function put(g,p,r,s){const m=new(T().Matrix4)();m.compose(V(...(p||[0,0,0])),new(T().Quaternion)().setFromEuler(new(T().Euler)(...(r||[0,0,0]))),Array.isArray(s)?V(...s):V(s||1,s||1,s||1));g.applyMatrix4(m);return g}
+function rod(a,b,r,r2,n=14,open){const A=V(...a),B=V(...b),d=B.clone().sub(A),g=new(T().CylinderGeometry)(r2==null?r:r2,r,d.length(),n,1,!!open);g.applyMatrix4(new(T().Matrix4)().makeRotationFromQuaternion(new(T().Quaternion)().setFromUnitVectors(V(0,1,0),d.clone().normalize())));g.translate((A.x+B.x)/2,(A.y+B.y)/2,(A.z+B.z)/2);return g}
+/* lathe profile [[r,h]...] about an axis */
+function lat(pr,ax,p,n=32){const g=new(T().LatheGeometry)(pr.map(q=>new(T().Vector2)(q[0],q[1])),n);if(ax==='x')g.rotateZ(-PI/2);if(ax==='z')g.rotateX(PI/2);if(p)g.translate(...p);g.computeVertexNormals();return p?ctr(soft(g,.6),...p):ori(soft(g,.6))}
+/* box with rounded edges */
+function rbox(w,h,d,r=.02,p,rot){const s=2,g=new(T().BoxGeometry)(w,h,d,s+4,s+4,s+4),q=g.attributes.position.array,n=g.attributes.normal.array;r=Math.min(r,w/2,h/2,d/2);const sn=(x,l)=>{const a=Math.abs(x)/l;return Math.sign(x)*(a>.65?l:a>.3?l-r:l*a)};
+ for(let i=0;i<q.length;i+=3){const x=sn(q[i],w/2),y=sn(q[i+1],h/2),z=sn(q[i+2],d/2),cx=cl(x,-w/2+r,w/2-r),cy=cl(y,-h/2+r,h/2-r),cz=cl(z,-d/2+r,d/2-r);let a=x-cx,b=y-cy,c=z-cz;const l=Math.hypot(a,b,c);if(l>1e-6){a/=l;b/=l;c/=l;q[i]=cx+a*r;q[i+1]=cy+b*r;q[i+2]=cz+c*r;n[i]=a;n[i+1]=b;n[i+2]=c}else{q[i]=x;q[i+1]=y;q[i+2]=z}}
+ return put(g,p,rot)}
+/* ---------- fuselage ---------- */
+const NT0=9.07,FT=[[9.07, -0.1, -0.1, 0, -0.1], [8.95, 0.13, -0.245, 0.27, -0.08], [8.74, 0.43, -0.375, 0.55, -0.03], [8.47, 0.625, -0.42, 0.70, 0.02], [8.05, 0.885, -0.47, 0.85, 0.12], [7.71, 1.055, -0.505, 0.965, 0.2], [7.41, 1.185, -0.535, 1.045, 0.28], [7.21, 1.31, -0.547, 1.095, 0.34], [6.97, 1.49, -0.558, 1.15, 0.41], [6.62, 1.76, -0.57, 1.215, 0.5], [6.22, 1.975, -0.577, 1.28, 0.6], [5.77, 2.075, -0.581, 1.33, 0.68], [5.27, 2.108, -0.583, 1.36, 0.74], [4.67, 2.11, -0.583, 1.367, 0.758], [-11.6, 2.11, -0.583, 1.367, 0.758], [-13, 2.11, -0.545, 1.345, 0.77], [-14, 2.108, -0.46, 1.3, 0.8], [-15, 2.105, -0.325, 1.225, 0.86], [-16, 2.1, -0.16, 1.13, 0.94], [-17, 2.09, 0.09, 1.0, 1.07], [-18.2, 2.07, 0.41, 0.84, 1.22], [-19.5, 2.03, 0.69, 0.67, 1.35], [-21.1, 1.96, 1.08, 0.44, 1.51], [-22, 1.89, 1.33, 0.28, 1.6], [-22.3, 1.84, 1.44, 0.2, 1.63], [-22.42, 1.78, 1.53, 0.12, 1.65], [-22.46, 1.66, 1.65, 0.004, 1.655]];
+let fus;const hump=z=>.43*S(-1.9,-4.5,z)*S(-11.6,-8.0,z);
+function F0(z,a){fus=fus||tab(FT);let[t,b,w,c]=fus(Math.min(z,8.74));if(z>8.74){const u=cl((z-8.74)/(NT0-8.74),0,1),g=Math.sqrt(1-u)*(1+.07*u);t=-.10+(t+.10)*g;b=-.10+(b+.10)*g;w*=g;c=lerp(c,-.10,u)}
+ const s=Math.sin(a),k=Math.cos(a);let x=w*s,y=c+(k>0?t-c:c-b)*k;if(k>0)y+=hump(z)*1.17*S(1.31,.93,Math.abs(x));return[x,y,z,c]}
+/* flat flight-deck panes: the skin is really flattened where each pane sits */
+let PN=null;function panes(){if(PN)return PN;PN=[];const ay=(z,y)=>{let a=0,b=PI;for(let i=0;i<30;i++){const m=(a+b)/2;F0(z,m)[1]>y?a=m:b=m}return(a+b)/2},ax=(z,x)=>{let a=0,b=1.2;for(let i=0;i<30;i++){const m=(a+b)/2;F0(z,m)[0]<x?a=m:b=m}return(a+b)/2};
+ for(const c of[[[7.25,ax(7.25,.045)],[6.66,ax(6.66,.045)],[6.17,ay(6.17,1.665)],[6.55,ay(6.55,1.245)]],[[6.46,ay(6.46,1.235)],[6.08,ay(6.08,1.665)],[5.58,ay(5.58,1.655)],[5.36,ay(5.36,1.235)]]]){const q=c.map(e=>F0(...e).slice(0,3)),u=[0,1,2].map(i=>q[2][i]-q[0][i]),v=[0,1,2].map(i=>q[3][i]-q[1][i]);let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const l=Math.hypot(...n),m=[0,1,2].map(i=>(q[0][i]+q[1][i]+q[2][i]+q[3][i])/4),sg=n[0]*m[0]+n[1]*(m[1]-.6)<0?-1:1;n=n.map(e=>e/l*sg);const d=n[0]*m[0]+n[1]*m[1]+n[2]*m[2]-.012;
+  const on=q.map(e=>{const h=d-(n[0]*e[0]+n[1]*e[1]+n[2]*e[2]);return e.map((x,i)=>x+n[i]*h)});let A=0;for(let i=0;i<4;i++){const a=c[i],b=c[(i+1)%4];A+=a[0]*b[1]-b[0]*a[1]}PN.push({c,n,d,on,w:Math.sign(A)})}return PN}
+function F(z,a){const p=F0(z,a);if(z<5.1||z>7.55)return[p[0],p[1],p[2]];const s=a<0?-1:1,A=Math.abs(a);if(A>1.6||A>PI)return[p[0],p[1],p[2]];let x=p[0]*s,y=p[1];
+ for(const P of panes()){let o=-9;for(let i=0;i<4;i++){const e=P.c[i],f=P.c[(i+1)%4],k=1.25,dx=f[0]-e[0],dy=(f[1]-e[1])*k,l=Math.hypot(dx,dy);o=Math.max(o,-P.w*(dx*(A-e[1])*k-dy*(z-e[0]))/l)}
+  const w=S(.20,.085,o);if(w<=0)continue;const c=p[3]-.2,vx=x,vy=y-c,den=P.n[0]*vx+P.n[1]*vy,t=(P.d-.026-P.n[1]*c-P.n[2]*z)/den;if(den>0&&t<1&&t>.7){x=lerp(x,vx*t,w);y=lerp(y,c+vy*t,w)}}
+ return[x*s,y,z]}
+/* flat rounded pane; g grows it, o lifts it off the skin */
+function pane(P,g,o,k=.05){const m=[0,1,2].map(i=>P.on.reduce((q,e)=>q+e[i],0)/4),N=P.on.length,E=[];for(let i=0;i<N;i++){const a=P.on[(i+N-1)%N],b=P.on[i],c=P.on[(i+1)%N],u=b.map((x,j)=>x-a[j]),v=b.map((x,j)=>x-c[j]),lu=Math.hypot(...u),lv=Math.hypot(...v);const cs=(u[0]*v[0]+u[1]*v[1]+u[2]*v[2])/lu/lv,sn=Math.sqrt(1-cs*cs);E.push(b.map((x,j)=>x+(u[j]/lu+v[j]/lv)*g/sn+P.n[j]*o))}
+ return grid(21,21,(u,v)=>{const a=u*2-1,b=v*2-1,A=(a*Math.sqrt(1-k*b**10)+1)/2,B=(b*Math.sqrt(1-k*a**10)+1)/2;return[...[0,1,2].map(i=>lerp(lerp(E[0][i],E[1][i],A),lerp(E[3][i],E[2][i],A),B)),A,B]},true)}
+function Fn(z,a,off){const e=.01,p=F(z,a),A=F(z+e,a),B=F(z-e,a),C=F(z,a+e),D=F(z,a-e);const u=[A[0]-B[0],A[1]-B[1],A[2]-B[2]],v=[C[0]-D[0],C[1]-D[1],C[2]-D[2]];let n=[v[1]*u[2]-v[2]*u[1],v[2]*u[0]-v[0]*u[2],v[0]*u[1]-v[1]*u[0]];const l=Math.hypot(...n)||1,q=n[0]*p[0]+n[1]*(p[1]-.76)<0?-1:1;return[p[0]+n[0]/l*off*q,p[1]+n[1]/l*off*q,p[2]+n[2]/l*off*q]}
+/* patch on the skin between 4 corners [z,angle]; k rounds the corners */
+function patch(c,off,k=.18,n=9,m=9){return grid(n,m,(u,v)=>{let a=u*2-1,b=v*2-1;const A=a*Math.sqrt(1-k*b*b*b*b),B=b*Math.sqrt(1-k*a*a*a*a);a=(A+1)/2;b=(B+1)/2;const z=lerp(lerp(c[0][0],c[1][0],a),lerp(c[3][0],c[2][0],a),b),g=lerp(lerp(c[0][1],c[1][1],a),lerp(c[3][1],c[2][1],a),b),p=Fn(z,g,off);return[...p,a,b]},true)}
+const rect=(z,a,dz,da)=>[[z+dz,a-da],[z-dz,a-da],[z-dz,a+da],[z+dz,a+da]];
+const angY=(z,y)=>{let a=0,b=PI;for(let i=0;i<30;i++){const m=(a+b)/2;F(z,m)[1]>y?a=m:b=m}return(a+b)/2};
+/* outline strip around a rounded patch */
+function outline(c,w,off,k=.12,n=15){const pts=[];const P=(a,b)=>{const A=a*Math.sqrt(1-k*b**4),B=b*Math.sqrt(1-k*a**4);return[A,B]};for(let s=0;s<4;s++)for(let i=0;i<n;i++){const t=i/n*2-1;pts.push(P(...[[t,-1],[1,t],[-t,1],[-1,-t]][s]))}pts.push(pts[0]);
+ const L1=Math.abs(c[0][0]-c[1][0])/2,L2=Math.abs(c[0][1]-c[3][1])/2*1.42;return grid(pts.length,2,(u,v,i,j)=>{const[a,b]=pts[i],q=j?1:-1,x=(a*(1+q*w/L1/2)+1)/2,y=(b*(1+q*w/L2/2)+1)/2;const z=lerp(lerp(c[0][0],c[1][0],x),lerp(c[3][0],c[2][0],x),y),g=lerp(lerp(c[0][1],c[1][1],x),lerp(c[3][1],c[2][1],x),y);return[...Fn(z,g,off),u,v]})}
+/* ---------- aerofoil surfaces ---------- */
+const yt=(f,t)=>5*t*(.2969*Math.sqrt(f)-.126*f-.3516*f*f+.2843*f**3-.1036*f**4);
+/* sec(s) -> {o:[x,y,z] leading edge, c chord, t thickness, m camber, up:[..]} ; chord runs aft (-z) */
+function foil(q,f,side,off=0){const c=q.c,m=q.m||0,cam=m*4*f*(1-f)*c,y=side*yt(f,q.t)*c+cam;let ny=side,nz=0;if(off){const e=.004,f0=Math.max(1e-5,f-e),f1=f+e,dy=side*(yt(f1,q.t)-yt(f0,q.t))*c,dz=-(f1-f0)*c,l=Math.hypot(dy,dz);ny=side*Math.abs(dz)/l;nz=side*dy/l*1;if(nz<0&&f<.25)nz=-nz;nz=f<.25?Math.abs(dy)/l:nz}const h=y+off*ny,z=-f*c+off*nz;return q.v?[q.o[0]+h,q.o[1],q.o[2]+z]:[q.o[0],q.o[1]+h,q.o[2]+z]}
+function surf3(sec,s0,s1,f0,f1,{n=10,m=16,uv,off=0,tilt=0,cap=true,nose=.5,flip=false}={}){const pr=[];const cs=i=>f0===0?(1-Math.cos(PI/2*i/m)):i/m; /* dense at the nose */
+ for(let i=m;i>=0;i--)pr.push([lerp(f0,f1,cs(i)),1]);if(f0>0){for(let i=1;i<6;i++)pr.push([f0,1-i/3,i])}for(let i=0;i<=m;i++)pr.push([lerp(f0,f1,cs(i)),-1]);pr.push(pr[0]);
+ const at=(s,j)=>{const q=sec(s),e=pr[j];let p;if(e.length===3){const a=foil(q,f0,1),b=foil(q,f0,-1),w=e[2]/6,h=(a[q.v?0:1]-b[q.v?0:1]);p=q.v?[lerp(a[0],b[0],(1-Math.cos(w*PI))/2),a[1],a[2]+Math.sin(w*PI)*h*nose]:[a[0],lerp(a[1],b[1],(1-Math.cos(w*PI))/2),a[2]+Math.sin(w*PI)*h*nose]}else p=foil(q,e[0],e[1],off);
+  if(tilt){const h=foil(q,f0,-1),dy=p[1]-h[1],dz=p[2]-h[2],c=Math.cos(tilt),d=Math.sin(tilt);p=[p[0],h[1]+dy*c+dz*d,h[2]-dy*d+dz*c]}return p};
+ const g=[grid(n,pr.length,(u,v,i,j)=>{const s=lerp(s0,s1,u),p=at(s,j);return[...p,...(uv?uv(p,pr[j][1],s):[u,v])]},flip)];
+ if(cap)for(const[s,r]of[[s0,flip],[s1,!flip]]){const P=[],U=[],I=[];pr.forEach((e,j)=>{const p=at(s,j);P.push(...p);U.push(...(uv?uv(p,e[1],s):[0,0]))});const N=pr.length;for(let j=1;j<N-2;j++)r?I.push(0,j,j+1):I.push(0,j+1,j);g.push(G(P,U,I))}
+ const M=merge(g),q=sec((s0+s1)/2);return ctr(M,q.o[0],q.o[1],q.o[2]-q.c*(f0+f1)/2)}
+const WL=x=>x<4.6?-4.67:-4.67-(x-4.6)*.0826,WT=x=>x<4.6?-7.61:-7.61+(x-4.6)*.0844;
+const wing=x=>{const k=cl((x-4.6)/9.6,0,1),tip=x>14.02?Math.sqrt(Math.max(.03,1-((x-14.02)/.2)**2)):1;return{o:[x,lerp(2.40,2.80,k),WL(x)-(1-tip)*.35],c:(WL(x)-WT(x))*(.62+.38*tip),t:lerp(.135,.105,k)*(.35+.65*tip),m:.018}};
+const wuv=(p,s)=>[Math.abs(p[0])/14.4,1-((-4.5-p[2])/3.3*.5+(s<0?.5:0))];
+const KY=y=>y<2.2?y:2.2+(y-2.2)*1.17; /* fin height matched to 8.34 m overall */
+const FY0=2.0,FY1=6.36,fin=s=>{const k=(s-2.2)/4.16;return{v:1,o:[0,s,lerp(-18.12,-20.40,k)],c:lerp(3.93,2.93,k),t:lerp(.095,.095,k)}};
+const stab=x=>{const k=x/4.62,tip=x>4.48?Math.sqrt(Math.max(.05,1-((x-4.48)/.15)**2)):1,l=lerp(-21.05,-21.85,k)-(1-tip)*.2;return{o:[x,6.44,l],c:l-lerp(-23.40,-23.33,k),t:.1*(.4+.6*tip)}};
+/* ---------- nacelle ---------- */
+const NT=[[-2.43,2.58,1.60,.485,1],[-2.62,2.62,1.36,.51,.92],[-2.95,2.66,1.12,.53,.80],[-3.6,2.71,1.0,.545,.66],[-4.6,2.76,.89,.55,.55],[-5.6,2.81,.82,.55,.5],[-6.8,2.80,.78,.55,.48],[-7.6,2.70,.765,.545,.48],[-8.4,2.46,.765,.50,.5],[-9.1,2.16,.775,.42,.52],[-9.45,1.96,.785,.36,.55],[-9.85,1.56,.80,.27,.6],[-10.12,1.24,.83,.19,.65],[-10.26,1.10,.88,.12,.7],[-10.3,1.0,.97,.004,1]];
+let nac;function N(z,a){nac=nac||tab(NT);const[t,b,w,q]=nac(z),s=Math.sin(a),k=Math.cos(a),c=Math.max(t-w,(t+b)/2),u=lerp(1,.66,S(-2.8,-6,z));return[4.6+w*Math.sign(s)*Math.abs(s)**(k<0?q:u),c+(k>0?t-c:c-b)*Math.sign(k)*Math.abs(k)**(k<0?lerp(1,.8,S(-2.6,-4,z)):lerp(1,.86,S(-2.8,-6,z))),z]}
+/* ---------- materials ---------- */
+let tx={},mats=null;
+function tex(n){if(tx[n])return tx[n];const t=new(T().TextureLoader)().load(url('vendor-real-'+n+'.webp','image/webp'),()=>{(t.on||[]).forEach(f=>f())});t.on=[];t.encoding=/b$/.test(n)?T().LinearEncoding:T().sRGBEncoding;t.anisotropy=8;return tx[n]=t}
+function M(){if(mats)return mats;const lin=m=>{if(!m.map)m.color.convertSRGBToLinear();m.emissive.convertSRGBToLinear();return m},P=o=>lin(new(T().MeshPhysicalMaterial)(Object.assign({roughness:.42,metalness:0,clearcoat:.7,clearcoatRoughness:.1},o))),D=o=>lin(new(T().MeshStandardMaterial)(o));
+ return mats={fus:P({color:0xdadcdf,map:tex('fus'),bumpMap:tex('fusb'),bumpScale:.006}),wing:P({color:0xd4d8dc,map:tex('wing'),bumpMap:tex('wingb'),bumpScale:.005,roughness:.5,clearcoat:.35}),nac:P({color:0xdadcdf,map:tex('nac'),bumpMap:tex('nacb'),bumpScale:.006}),fin:P({map:tex('fin')}),dec:P({map:tex('title'),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),grey:P({color:0xd6dade,roughness:.5,clearcoat:.3}),sheet:P({color:0xdfe2e5,roughness:.5,clearcoat:.3}),spoil:P({color:0xcdd3d9,roughness:.5,clearcoat:.3}),navy:P({color:0x0e264e}),
+  boot:D({color:0x26282b,roughness:.62}),seam:D({color:0x50565c,roughness:.9}),wfr:D({color:0x8d949b,roughness:.45,metalness:.35}),glass:P({color:0x0d1216,roughness:.05,metalness:.1,clearcoat:1,clearcoatRoughness:.03}),cab:P({color:0x2c3a45,roughness:.1,metalness:.2,clearcoat:1,clearcoatRoughness:.05}),frame:D({color:0x8f979f,roughness:.38,metalness:.75}),
+  steel:D({color:0xb8bec5,roughness:.3,metalness:.9}),chrome:D({color:0xe8ecef,roughness:.08,metalness:1}),burnt:D({color:0x6d5f55,roughness:.42,metalness:.9,side:2}),dark:D({color:0x08090a,roughness:1,side:2}),tyre:D({color:0x2b2c2d,roughness:.95}),hub:D({color:0xcfd4d8,roughness:.35,metalness:.6}),strut:P({color:0xeceff1,roughness:.4,clearcoat:.5}),brass:D({color:0xb58b45,roughness:.35,metalness:.9}),
+  blade:P({color:0x24262a,roughness:.5,clearcoat:.35}),tip:P({color:0x24262a,roughness:.5,clearcoat:.35}),spin:P({color:0x17191c,roughness:.16,clearcoat:1}),fus2:P({color:0xf0f2f4}),lamp:P({color:0xe6cdb4,roughness:.08,metalness:.35,clearcoat:1}),
+  red:D({color:0xc81f1a,emissive:0xb01008,emissiveIntensity:.5,roughness:.15}),green:D({color:0x12a04a,emissive:0x0a9040,emissiveIntensity:.5,roughness:.15}),lens:P({color:0xf5f8fa,emissive:0xffffff,emissiveIntensity:.35,roughness:.05})}}
+const HOLES=[...Array(12).keys()].map(i=>2.72-.555*i).concat([-4.12,-4.92,-5.68],[...Array(12).keys()].map(i=>-6.36-.522*i));
+/* ---------- landing gear ---------- */
+function wheel(x,y,z,R,w,r){const h=w/2,g={tyre:[],hub:[],steel:[],dark:[]},rn=[];for(let i=0;i<=30;i++){const a=i/30*PI;const c=-Math.cos(a),s=Math.sin(a);let rr=R-.42*(R-r)*(1-Math.sqrt(Math.max(0,1-Math.abs(c)**3.2)));const gx=Math.abs(c);if(gx<.62)for(const q of[0,.28,.55])if(Math.abs(gx-q)<.035)rr-=.012;rn.push([i===0||i===30?r:rr,h*c*(i===0||i===30?.72:1)])}
+ g.tyre.push(lat(rn,'x',[x,y,z],56));for(const s of[1,-1]){g.hub.push(lat([[0,h*.36],[r*.32,h*.36],[r*.36,h*.5],[r*.5,h*.42],[r*.80,h*.44],[r*.86,h*.70],[r*1.02,h*.74],[r*1.02,h*.5]].map(q=>[q[0],q[1]*s]),'x',[x,y,z],40));for(let i=0;i<9;i++){const a=i/9*2*PI;g.steel.push(rod([x+s*h*.42,y+Math.cos(a)*r*.63,z+Math.sin(a)*r*.63],[x+s*h*.54,y+Math.cos(a)*r*.63,z+Math.sin(a)*r*.63],r*.055,null,6))}}
+ return g}
+function gears(only){const o=gears0(only);for(const k in o)for(const g of o[k]){if(k==='sheet'||g._d)continue;g._d=1;const p=g.attributes.position.array;let lo=1e9,hi=-1e9;for(let i=1;i<p.length;i+=3){lo=Math.min(lo,p[i]);hi=Math.max(hi,p[i])}
+  const main=Math.abs(p[0])>3,A=main?.5:-.46,B=main?-.5:-.84,rigid=hi<(main?-.5:-.80);for(let i=1;i<p.length;i+=3)p[i]-=.25*(rigid?1:S(A,B,p[i]));g.computeVertexNormals&&!/tyre|hub/.test(k)&&soft((g.computeVertexNormals(),g))}return o}
+function gears0(only){const o={tyre:[],hub:[],steel:[],dark:[],sheet:[],strut:[],chrome:[],boot:[],grey:[],lens:[],brass:[]};const add=(g,m)=>{for(const k in g)(o[k]=o[k]||[]).push(...g[k])};const M=[],A=(k,g)=>{o[k].push(g,mir(g))};
+ const X=4.6,Z=-6.8,Y=-.965;if(only!=='n'){
+ for(const s of[1,-1])for(const d of[1,-1])add(wheel(s*X+d*.235,Y,Z,.395,.25,.19));
+ A('strut',rod([X,1.05,Z],[X,-.28,Z],.098,null,24));A('strut',lat([[.098,0],[.122,.01],[.122,.09],[.098,.1]],null,[X,-.31,Z],24));A('strut',lat([[.098,0],[.118,.01],[.118,.07],[.098,.08]],null,[X,.42,Z],24));A('chrome',rod([X,-.3,Z],[X,-.86,Z],.064,null,24));A('strut',rod([X,-.80,Z],[X,-1.04,Z],.085,null,20));A('steel',rod([X-.37,Y,Z],[X+.37,Y,Z],.05,null,16));
+ for(const d of[1,-1]){A('steel',lat([[.07,-.05],[.165,-.05],[.165,-.03],[.15,-.03],[.15,-.012],[.165,-.012],[.165,.012],[.15,.012],[.15,.03],[.165,.03],[.165,.05],[.07,.05]],'x',[X+d*.085,Y,Z],30));A('strut',rod([X+d*.05,-.32,Z-.1],[X+d*.035,-.60,Z-.33],.02,.026,8));A('strut',rod([X+d*.05,-.93,Z-.08],[X+d*.035,-.60,Z-.33],.02,.026,8));A('strut',rod([X+d*.11,-.16,Z+.07],[X+d*.20,1.0,Z+1.55],.036,.042,12));A('steel',rod([X+d*.10,.45,Z-.06],[X+d*.16,1.0,Z-.95],.03,null,12))}
+ A('steel',rod([X-.09,-.6,Z-.33],[X+.09,-.6,Z-.33],.018,null,8));A('steel',rod([X-.16,-.10,Z+.12],[X+.16,-.10,Z+.12],.022,null,8));A('strut',rod([X-.17,.48,Z+.88],[X+.17,.48,Z+.88],.022,null,8));
+ A('chrome',rod([X,.30,Z-.5],[X,.62,Z-.75],.02,null,10));A('steel',rod([X,.0,Z-.12],[X,.32,Z-.52],.035,null,12));
+ for(const d of[1,-1]){const c=new(T().CatmullRomCurve3)([V(X+d*.11,.9,Z+.05),V(X+d*.13,.2,Z+.09),V(X+d*.12,-.4,Z+.14),V(X+d*.09,-.75,Z+.13),V(X+d*.085,Y+.12,Z+.05)]);A('boot',new(T().TubeGeometry)(c,24,.012,6))}
+ const door=(d,o)=>grid(14,9,(u,v)=>{const z=lerp(Z+.22,Z-1.9,u),h=lerp(.40,.40,u)*(1-.12*(Math.abs(u*2-1)**6)),a=v*1.25;return[X+d*(.47+o+.13*Math.sin(a)*(1-.25*v)),.90-h*Math.sin(a*.98)/Math.sin(1.22),z]});
+ for(const d of[1,-1]){A('sheet',door(d,0));A('strut',door(d,-.014));for(const q of[Z-.35,Z-1.35])A('steel',rod([X+d*.40,.93,q],[X+d*.54,.76,q],.014,null,8))}
+ }
+ /* nose gear */
+ const z=7.24,y=-1.125;if(only==='m')return o;for(const d of[1,-1])add(wheel(d*.148,y,z,.235,.155,.11));const B=(k,g)=>o[k].push(g);
+ B('strut',rod([0,-.4,z],[0,-.80,z],.062,null,20));B('chrome',rod([0,-.8,z],[0,-1.05,z],.04,null,18));B('strut',lat([[.062,0],[.085,.01],[.085,.09],[.062,.1]],null,[0,-.84,z],20));B('steel',rod([-.23,y,z],[.23,y,z],.028,null,12));B('strut',rod([0,-1.02,z],[0,-1.17,z],.05,null,14));
+ for(const d of[1,-1]){B('strut',rod([d*.03,-.85,z-.05],[d*.02,-.97,z-.2],.012,.016,8));B('strut',rod([d*.03,-1.10,z-.04],[d*.02,-.97,z-.2],.012,.016,8));B('strut',rod([d*.06,-.72,z-.04],[d*.11,-.45,z-.75],.022,.026,10));B('steel',rod([d*.05,-.80,z+.05],[d*.19,-.80,z+.05],.028,null,12));
+  for(const[k,q]of[['sheet',.252],['strut',.238]])B(k,grid(14,7,(u,v)=>{const Q=lerp(z+1.0,z-.02,u),y0=F(Q,PI-.24)[1]+.02;return[d*(q+.05*Math.sin(v*2)),y0-lerp(.26,.33,u)*v*(1-.1*Math.abs(u*2-1)**6),Q]}))}
+ B('steel',lat([[0,-.05],[.05,-.045],[.065,0],[.065,.012]],'z',[0,-.70,z+.12],20));B('lens',lat([[.062,.012],[.04,.022],[0,.026]],'z',[0,-.70,z+.12],20));
+ return o}
+/* ---------- propeller ---------- */
+function blade(){const R=2.05,r0=.30,sh=r=>{const k=(r-r0)/(R-r0);return{k,c:lerp(.15,.262,S(0,.34,k))*(k>.62?1-.60*((k-.62)/.38)**2.4:1),t:lerp(.95,.055,S(0,.30,k))*(1-.4*k),b:lerp(66,24,k**.8)*PI/180,s:-.06*Math.sin(k*PI*.9)+.13*k**3.2}};
+ const mk=(a,b,n,f0,f1,off)=>{const pr=[],m=14;for(let i=m;i>=0;i--){const f=lerp(f0,f1,1-Math.cos(PI/2*i/m));pr.push([f,1])}for(let i=1;i<=m;i++){const f=lerp(f0,f1,1-Math.cos(PI/2*i/m));pr.push([f,-1])}
+  return grid(n,pr.length,(u,v,i,j)=>{const r=lerp(a,b,u),q=sh(r),[f,s]=pr[j];const tk=q.k<.3?lerp(Math.sqrt(Math.max(0,f*(1-f)))*q.t,yt(f,q.t)*1,S(0,.3,q.k)):yt(f,q.t);const X=(.38-f)*q.c-q.s,Y=s*(tk*q.c+off)+.02*4*f*(1-f)*q.c*S(.1,.4,q.k),c=Math.cos(q.b),d=Math.sin(q.b);return[-X*c+Y*d,r,X*d+Y*c,f,u]},true)};
+ return{blade:ctr(mk(r0,1.86,34,0,1,0),0,1,0),tip:ctr(mk(1.86,R,8,0,1,0),0,1.95,0),steel:mk(.72,1.84,18,0,.05,.0022)}}
+function prop(){const g=new(T().Group)(),m=M(),b=blade(),o={blade:[],tip:[],steel:[]};for(let i=0;i<6;i++)for(const k in o)o[k].push(put(b[k].clone(),null,[0,0,i*PI/3]));for(const k in o){const q=new(T().Mesh)(merge(o[k]),m[k]);q.castShadow=true;g.add(q)}
+ const pr=[];for(let i=0;i<=22;i++){const t=i/22;pr.push([.485*(1-(1-t)**2.1)**.70,.44-.68*t])}pr.push([.45,-.245]);const s=new(T().Mesh)(lat(pr,'z',null,56),m.spin);s.castShadow=true;s.scale.z=1;g.add(s);
+ const cu=[];for(let i=0;i<6;i++)cu.push(put(lat([[.075,.0],[.092,.005],[.092,.03],[.075,.035]],null,[0,.43,0],20),null,[0,0,i*PI/3]));g.add(new(T().Mesh)(merge(cu),m.boot));
+ const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),gr=x.createRadialGradient(128,128,28,128,128,127);gr.addColorStop(0,'rgba(20,22,25,.55)');gr.addColorStop(.35,'rgba(24,26,30,.30)');gr.addColorStop(.88,'rgba(30,32,36,.16)');gr.addColorStop(.92,'rgba(215,220,225,.34)');gr.addColorStop(.985,'rgba(215,220,225,.22)');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,256,256);
+ const d=new(T().Mesh)(new(T().CircleGeometry)(2.06,64),new(T().MeshBasicMaterial)({map:new(T().CanvasTexture)(c),transparent:true,depthWrite:false,side:2}));d.position.z=.01;d.visible=false;g.userData={disc:d,blades:g.children.slice(0,3)};g.add(d);return g}
+/* ---------- whole exterior ---------- */
+function build(){const o={},A=(k,...g)=>(o[k]=o[k]||[]).push(...g);
+ /* fuselage */
+ const zs=[];for(let i=0;i<=18;i++)zs.push(9.07-.72*(i/18)**2);for(let z=8.24;z>7.5;z-=.12)zs.push(z);for(let z=7.45;z>5.1;z-=.045)zs.push(z);for(let z=5.0;z>-1;z-=.5)zs.push(z);for(let z=-1;z>-12.2;z-=.28)zs.push(z);for(let z=-12.4;z>-21.9;z-=.3)zs.push(z);zs.push(-22.0,-22.15,-22.28,-22.36,-22.42,-22.45,-22.46);
+ A('fus',ori(grid(zs.length,161,(u,v,i,j)=>{const a=-PI+2*PI*v;return[...F(zs[i],a),(10.2-zs[i])/34,1-v]})));
+ /* cabin windows and frames */
+ const W=[],Fr=[],Sm=[];HOLES.forEach(z=>{const a=angY(z,1.10);for(const s of[1,-1]){const c=rect(z,a,.115,.128),f=rect(z,a,.130,.139);const fl=q=>s>0?q:q.map(p=>[p[0],-p[1]]);let g=patch(f,.0035,.34),h=patch(c,.006,.36);if(s<0){g=mir(g);h=mir(h)}Fr.push(g);W.push(h)}});A('cab',...W);A('frame',...Fr);
+ /* flight-deck windows: two windshields and the side windows */
+ for(const P of panes()){A('wfr',both(pane(P,.045,.012,.10)));A('seam',both(pane(P,.010,.016,.09)));A('glass',both(pane(P,0,.021,.09)))}
+ /* wipers parked along the lower edge */
+ {const P=panes()[0],L=t=>P.on[0].map((x,i)=>lerp(x,P.on[3][i],t)+P.n[i]*.04+[0,-.02,.035][i]);A('boot',both(merge([rod(L(.06),L(.72),.010),rod(L(.36),L(.95),.012),rod(L(.95),L(.97).map((x,i)=>x-P.n[i]*.05),.02)])))}
+ /* doors: forward and aft passenger doors, service door, emergency exit, baggage door */
+ const dr=(z0,z1,y0,y1,s,h=1)=>{const zc=(z0+z1)/2,a0=angY(zc,y1),a1=angY(zc,y0),c=[[z1,a0],[z0,a0],[z0,a1],[z1,a1]];let g=outline(c,.022,.004);const p=[g];if(h){const y=lerp(y0,y1,.46),q=angY(zc,y);p.push(patch(rect(z0+.16,q,.075,.02),.012,.3,5,5))}return s>0?merge(p):mir(merge(p))};
+ A('seam',dr(3.45,4.22,-.08,1.76,1),dr(3.40,4.10,.0,1.70,-1),dr(-13.3,-12.55,-.02,1.62,1),dr(-13.3,-12.55,-.02,1.62,-1),dr(-15.35,-14.05,.12,1.42,1),dr(4.45,5.02,.02,1.55,-1));
+ for(const[z,y,s]of[[-12.92,.98,1],[-12.92,.98,-1]]){const a=angY(z,y+.28),q=patch(rect(z,a,.075,.06),.006,.4,7,7);A('cab',s>0?q:mir(q))}
+ /* SKYWAY AERO name on both sides, read from nose to tail on the left and tail to nose on the right */
+ {const w=9.35,h=9.35/12.94,z0=3.12,a0=angY(1,.80),a1=a0+h/1.367;for(const q of[1,-1])A('dec',grid(90,9,(u,v)=>{const z=z0-w*u,a=lerp(a0,a1,v);return[...Fn(z,q*a,.0045),q>0?u:1-u,1-v]},q>0))}
+ /* dorsal fin fillet */
+ A('fin',grid(40,15,(u,v,i,j)=>{const z=lerp(-12.6,-19.0,u),a=(v*2-1)*PI/2,h=1.12*u**1.25,b=F(z,0)[1]-.05,w=lerp(.02,.185,u**.7),s=Math.sin(a),c=Math.cos(a);return[w*Math.sign(s)*Math.abs(s)**1.0*(1+.5*(1-c)),b+(h+.05)*c**.6,z,...fuv(z,b+h*c,s)]}));
+ /* wing: box, flaps, ailerons, spoilers */
+ const st=(a,b)=>Math.max(4,Math.round((b-a)/.45));const wp=(a,b,f0,f1,q={})=>both(surf3(wing,a,b,f0,f1,Object.assign({n:st(a,b),m:f0?7:20,uv:wuv},q)));
+ A('wing',wp(0,4.6,0,.745),wp(4.6,10.24,0,.745),wp(10.24,13.92,0,.735),both(surf3(wing,13.92,14.215,0,1,{n:9,m:20,uv:wuv})));
+ A('wing',wp(1.40,4.06,.765,1,{tilt:.02}),wp(5.14,10.20,.765,1,{tilt:.02}),wp(10.28,13.88,.755,1));
+ A('seam',wp(10.9,12.2,.93,.936,{off:.001}),wp(12.5,13.4,.93,.936,{off:.001}));
+ for(const[a,b]of[[5.35,7.62],[7.74,10.05]]){A('spoil',both(grid(st(a,b),7,(u,v)=>{const x=lerp(a,b,u),q=wing(x),p=foil(q,lerp(.60,.752,v),1,.007);return[...p,u,v]},true)));A('seam',both(grid(2,2,(u,v)=>{const x=lerp(a,b,u),p=foil(wing(x),lerp(.594,.601,v),1,.008);return[...p,u,v]},true)));for(const x of[a,b])A('seam',both(grid(2,7,(u,v)=>[...foil(wing(x+(u-.5)*.018),lerp(.597,.752,v),1,.0085),u,v],true)))}
+ const boots=(sec,L,f,f2)=>L.map(([a,b])=>grid(st(a,b)+2,25,(u,v)=>{const s=lerp(a,b,u),k=v*2-1;return[...foil(sec(s),(k>0?f:f2)*k*k,k>=0?1:-1,.0035),u,v]},sec!==fin));
+ A('boot',...boots(wing,[[1.62,3.95],[5.64,7.5],[7.56,9.8],[9.86,11.9],[11.96,13.75]],.075,.09).map(both),...boots(stab,[[.42,2.3],[2.36,4.4]],.085,.085).map(both),...boots(fin,[[3.35,4.75],[4.81,6.1]],.075,.075));
+ /* flap track fairings */
+ for(const x of[2.55,6.35,8.35,10.24]){const y=foil(wing(x),.74,-1)[1],z=WT(x);A('grey',both(grid(18,13,(u,v)=>{const a=v*2*PI,k=Math.sin(PI*cl(u,.004,.996)**.8)**.62,b=x>9?.7:1,c=.078*b,d=.17*b;return[x+c*k*Math.sin(a),y-.05+.03*u+d*k*Math.cos(a)*(Math.cos(a)>0?.45:1),z+1.05-1.62*b*u,u,v]})))}
+ /* nacelles */
+ const nz=[];for(let i=0;i<=52;i++)nz.push(lerp(-2.43,-10.0,i/52));nz.push(-10.08,-10.16,-10.22,-10.26,-10.285,-10.3);A('nac',both(ctr(grid(nz.length,65,(u,v,i)=>{const a=-PI+2*PI*v;return[...N(nz[i],a),(-2.4-nz[i])/8.1,1-v]}),4.6,1.7,-6)));
+ A('dark',both(put(new(T().CircleGeometry)(.47,32),[4.6,2.1,-2.46])));
+ const sc=(z,a,w,h,y,e=.72)=>{const s=Math.sin(a),k=Math.cos(a);return[4.6+w*Math.sign(s)*Math.abs(s)**e,y+h*Math.sign(k)*Math.abs(k)**e,z]};
+ const ring=(rows,f)=>both(grid(rows.length,41,(u,v,i)=>[...sc(rows[i][0],v*2*PI,rows[i][1],rows[i][2],rows[i][3]),(-2.4-rows[i][0])/8.1,.5],f));
+ A('nac',ring([[-2.72,.345,.235,1.30],[-3.0,.385,.27,1.29],[-3.5,.42,.30,1.27],[-4.2,.40,.28,1.24]]));A('boot',ring([[-2.80,.265,.165,1.305],[-2.60,.27,.17,1.305],[-2.47,.285,.185,1.305],[-2.44,.305,.203,1.305],[-2.47,.325,.220,1.305],[-2.58,.338,.231,1.303],[-2.74,.347,.237,1.30]]));A('dark',ring([[-3.7,.02,.02,1.45],[-3.69,.24,.15,1.45],[-3.2,.255,.158,1.34],[-2.80,.265,.165,1.305]]));
+ /* open gear bay */
+ A('dark',both(grid(8,5,(u,v)=>{const z=lerp(-5.3,-6.95,u),p=N(z,PI-.001);return[4.6+(v-.5)*.62,p[1]-.012,z]},true)));
+ /* exhaust */
+ const ex=(rows,f)=>both(grid(rows.length,33,(u,v,i)=>{const a=v*2*PI,[z,w,h,y]=rows[i];return[4.6+w*Math.sin(a),y+h*Math.cos(a),z,u,v]},f));A('burnt',ex([[-7.5,.30,.17,2.62],[-8.0,.30,.17,2.56],[-8.45,.29,.165,2.50],[-8.75,.28,.16,2.47],[-8.76,.265,.148,2.47],[-8.45,.27,.15,2.50]]));A('dark',ex([[-8.45,.27,.15,2.50],[-8.0,.25,.14,2.54],[-7.99,.01,.01,2.54]]));
+ /* fin, rudders, tailplane, elevators, bullet */
+ const fo={uv:(p,s)=>fuv(p[2],p[1],s),m:18};A('fin',surf3(fin,FY0,FY1,0,.665,{n:14,...fo}),surf3(fin,2.28,6.24,.677,.845,{n:12,...fo,m:6,nose:.5}),surf3(fin,2.28,6.24,.856,1,{n:12,...fo,m:6,nose:.5}));
+ const so={uv:()=>[.5,.03],m:18};A('grey',both(surf3(stab,0,4.625,0,.60,{n:16,...so})),both(surf3(stab,.24,4.53,.615,1,{n:12,...so,m:8,nose:.5})));A('seam',both(surf3(stab,.6,2.4,.925,.932,{off:.001,n:4,m:3})));
+ {const L=[[0,0],[.10,.035],[.19,.12],[.255,.27],[.29,.50],[.30,.80],[.285,1.25],[.25,1.8],[.215,2.3],[.19,2.75],[.17,2.98],[.10,3.06],[0,3.08]].map(p=>[p[0],-20.05-p[1]*1.19]).reverse(),g=lat(L,'z',[0,0,0],36);const q=g.attributes.position.array;for(let i=1;i<q.length;i+=3)q[i]=q[i]*(q[i]>0?.95:.72)+6.46;A('fus2',g)}
+ /* lights, probes, antennas, static wicks */
+ const bl=(x,y,z,h,c,s=1)=>grid(5,13,(u,v)=>{const a=v*2*PI,k=lerp(1,.62,u);return[x+.016*k*Math.sin(a),y+s*h*u,z+c*k*Math.cos(a)-u*h*.45,u,v]});
+ for(const[z,h]of[[1.0,.34],[-.3,.22],[-12.9,.28]])A('grey',bl(0,F(z,0)[1]-.02,z,h,.14));for(const[z,h,c]of[[5.9,.10,.06],[5.0,.12,.08],[3.5,.30,.14],[-.4,.10,.09],[-1.1,.10,.09],[-1.9,.26,.13],[-9.6,.12,.07],[-11.2,.13,.10]])A('grey',bl(0,F(z,PI)[1]+.02,z,h,c,-1));
+ for(let i=0;i<4;i++)A('grey',put(new(T().CylinderGeometry)(.055,.06,.012,18),[0,-.587,3.5-i*.32]));
+ const bc=(x,y,z,s)=>{A('steel',lat([[.075,0],[.075,.025],[.06,.03]],null,[x,y,z],20));A('red',put(lat([[.058,.02],[.056,.08],[.04,.125],[0,.14]],null,null,20),[x,y,z],[s<0?PI:0,0,0]))};bc(0,F(-6.2,0)[1]-.01,-6.2,1);bc(0,-.575,-9.4,-1);bc(0,6.73,-21.2,1);
+ const tl=(s,k)=>{const q=[s*14.17,2.80,-5.72];A(k,put(new(T().SphereGeometry)(.05,14,10),q,null,[1.1,.8,2.2]));A('lens',put(new(T().SphereGeometry)(.035,12,8),[s*14.13,2.79,-6.55],null,[1,.8,1.5]))};tl(1,'red');tl(-1,'green');A('lens',put(new(T().SphereGeometry)(.035,12,8),[0,6.47,-23.73]));
+ A('lamp',both(grid(8,17,(u,v)=>{const x=lerp(5.17,5.60,u),k=v*2-1;return[...foil(wing(x),.07*k*k,k>=0?1:-1,.004),u,v]})));A('frame',both(merge([5.31,5.45].map(x=>grid(2,17,(u,v)=>{const k=v*2-1;return[...foil(wing(x+(u-.5)*.02),.07*k*k,k>=0?1:-1,.006),u,v]})))));
+ /* long fairings low on the body, behind the wing */
+ A('fus2',both(grid(22,9,(u,v)=>{const z=lerp(-8.9,-12.5,u),k=Math.min(1,Math.sin(PI*cl(u,.002,.998))**.45),a=angY(z,-.30),p=Fn(z,a,-.02),o=(1-Math.abs(v*2-1)**2.2);return[p[0]+.30*k*o,p[1]-(v-.5)*.13*k-.10*k*o,z,.3,.5]})));
+ const pb=(z,y,s)=>{const p=Fn(z,angY(z,y),0),q=[p[0]+.13,p[1]-.02,p[2]+.02];return merge([rod(p,q,.02,.014,10),rod([q[0],q[1],q[2]-.05],[q[0],q[1],q[2]+.24],.014,.008,10)])};A('boot',both(pb(7.5,.19)),both(pb(7.0,-.06)),both(rod(Fn(6.98,angY(6.98,.69),0),Fn(6.98,angY(6.98,.69),.05),.04,.04,18)));A('steel',both(rod(Fn(6.15,angY(6.15,.62),0),Fn(6.15,angY(6.15,.62),.13),.02,.02,12)));
+ A('boot',both(put(rbox(.012,.05,.13,.006),Fn(6.96,angY(6.96,.69),.055))));
+ for(const x of[11,11.7,12.4,13.1,13.7]){const q=foil(wing(x),1,1);A('boot',both(rod(q,[q[0]+.02,q[1]-.01,q[2]-.17],.005,.002,5)))}for(const x of[3.2,3.8,4.4]){const q=foil(stab(x),1,1);A('boot',both(rod(q,[q[0]+.02,q[1],q[2]-.16],.005,.002,5)))}
+ const ge=gears();for(const k in ge)if(ge[k].length)A(k,...ge[k]);return o}
+function fuv(z,y,s){return[(-14-z)/10,1-((1-cl((y-2)/5,0,1))*.5+(s<0?.5:0))]}
+let cache=null;
+function geos(){if(!cache){const o=build();cache={};for(const k in o)cache[k]=merge(o[k])}return cache}
+function exterior(){const g=new(T().Group)(),m=M(),q=geos();for(const k in q){const e=new(T().Mesh)(q[k],m[k]);e.name='r_'+k;e.castShadow=!/wfr|dec|spoil|lamp|lens|red|green|seam|cab|glass|frame/.test(k);e.receiveShadow=true;g.add(e)}for(const k of['wfr','dec','sheet','spoil','fus2','lamp','seam','boot','cab','glass','frame','fin'])m[k].side=2;for(const k in m)m[k].shadowSide=/sheet/.test(k)?2:1;
+ g.userData.props=[1,-1].map(s=>{const p=prop();p.position.set(s*4.6,2.1,-2.24);g.add(p);return p});return g}
+/* spin: 0 stopped, 1 idle, 2 high */
+function spin(g,s,dt){g.userData.props.forEach(p=>{p.rotation.z+=(s===2?26:s?5.5:0)*dt;const f=s===2;p.userData.disc.visible=f;p.userData.blades.forEach(b=>b.visible=!f)})}
+/* ---------- daylight apron ---------- */
+const SUN=[24,27,24.5];
+function apron(scene,R,cb){const sky=tex('sky');const set=()=>{sky.mapping=T().EquirectangularReflectionMapping;scene.background=sky;const pm=new(T().PMREMGenerator)(R);scene.environment=pm.fromEquirectangular(sky).texture;cb&&cb()};sky.image&&sky.image.width?set():sky.on.push(set);
+ const a=tex('apron');a.wrapS=a.wrapT=T().RepeatWrapping;a.repeat.set(36,36);const mt=new(T().MeshStandardMaterial)({map:a,roughness:.93,envMapIntensity:.55,transparent:true});
+ mt.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <dithering_fragment>','#include <dithering_fragment>\nfloat d=length(vW.xz-vec2(0.,-6.));gl_FragColor.a*=1.-smoothstep(70.,175.,d);')
+  .replace('#include <map_fragment>',`#include <map_fragment>
+  {vec2 q=vW.xz-vec2(0.,-6.);float n=texture2D(map,vUv*.13).r;diffuseColor.rgb*=.80+.42*n;
+  float l=smoothstep(.10,.085,abs(q.x))*step(-60.,q.y);float e=smoothstep(.25,.235,abs(q.x));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.05),e*.55);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.52,.03),l*.88*(.7+.4*n));
+  float st=smoothstep(.10,.085,abs(q.y-13.24))*step(abs(q.x),2.2);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.52,.03),st*.88);
+  /* soft contact shade under the aircraft */
+  float f=exp(-pow(q.x/2.1,2.))*smoothstep(-16.,-9.,q.y)*smoothstep(16.5,10.,q.y);float w=exp(-pow((q.y+.2)/2.2,2.))*smoothstep(15.5,9.,abs(q.x))*.5;
+  float t=0.;vec2 m=vec2(abs(q.x)-4.6,q.y+.8);t=exp(-dot(m*vec2(1.,1.6),m*vec2(1.,1.6))*5.);vec2 nn=q-vec2(0.,13.24);t+=.8*exp(-dot(nn,nn)*13.);diffuseColor.rgb*=1.-.42*f;diffuseColor.rgb*=1.-.30*w;diffuseColor.rgb*=1.-.62*clamp(t,0.,1.);}`)};
+ const p=new(T().Mesh)(new(T().PlaneGeometry)(360,360),mt);p.rotation.x=-PI/2;p.position.y=GY;p.receiveShadow=true;p.renderOrder=-1;scene.add(p);
+ const sun=new(T().DirectionalLight)(0xfff1dc,2.05);sun.position.set(SUN[0],SUN[1],SUN[2]-6);sun.target.position.set(0,1,-6);scene.add(sun.target);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-20,right:20,top:18,bottom:-18,near:4,far:80});sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;sun.shadow.radius=2.5;scene.add(sun);return{ground:p,sun}}
+return{panes,pane,gears,wheel,blade,patch,ori,ctr,angY,surf3,WL,WT,F,fuv,exterior,geos,spin,apron,prop,M,tex,merge,rod,lat,rbox,put,grid,both,mir,F,Fn,wing,foil,fin,stab,N,KY,GY,lerp,S,soft,V}
+})();
