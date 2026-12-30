@@ -79,3 +79,5 @@ footer{background:#fff;padding-block:clamp(52px,7vw,100px) max(44px,env(safe-are
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 .start .text{max-width:1560px}.start .text>*{max-width:70ch}
 @media(orientation:portrait){.hero{min-height:0}}
+.flat{position:absolute;right:var(--pad);top:96px;width:auto;height:calc(100svh - 500px);min-height:200px;border-radius:30px}.rail{scrollbar-width:none}.rail::-webkit-scrollbar{display:none}
+@media(max-width:760px){.flat{position:relative;right:auto;top:auto;min-height:0;order:1;height:auto;width:min(74vw,340px);margin:22px auto 14px}}

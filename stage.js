@@ -31,13 +31,15 @@ function hands(c){var P={},n=0,x=0,y=0,pinch=0,moved=0;c.style.touchAction=full?
  if(full)c.addEventListener('wheel',function(e){e.preventDefault();zoom(Math.exp(e.deltaY*.0011))},{passive:false});
  c.tabIndex=0;c.setAttribute('role','img');c.setAttribute('aria-label','3D Q400. Use the arrow keys to turn it.');c.addEventListener('keydown',function(e){var k={ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,5],ArrowDown:[0,-5]}[e.key];if(!k||(!full&&k[1]))return;e.preventDefault();cur.a+=k[0];cur.e=Math.max(-14,Math.min(84,cur.e+k[1]));dirty=true})}
 function zoom(k){cur.r=Math.max(2.4,Math.min(52,cur.r*k));dirty=true}
-document.addEventListener('click',function(e){var b=e.target.closest('[data-view],[data-look],[data-sys],[data-zoom]');if(!b||!real)return;
+document.addEventListener('click',function(e){var b=e.target.closest('[data-view],[data-look],[data-sys],[data-zoom]');if(!b)return;if(!real){if(pic&&b.dataset.sys)flat(b.dataset.sys);return}
  if(b.dataset.view){if(mode!=='paint')paint();go(VIEW[b.dataset.view]);document.querySelectorAll('[data-view]').forEach(function(x){x.setAttribute('aria-pressed',x===b)})}
  else if(b.dataset.look==='paint'){paint();go(VIEW.whole)}else if(b.dataset.look==='xray')wait(b,system(el.dataset.first||'eng'));
  else if(b.dataset.zoom)zoom(+b.dataset.zoom);
  else if(b.dataset.sys)wait(b,system(b.dataset.sys))});
 function wait(b,p){b.setAttribute('aria-busy','true');p.then(function(){b.removeAttribute('aria-busy')},function(){b.removeAttribute('aria-busy');fail()})}
-function fail(){el.classList.add('no3d')}
+/* no 3D on this device: show the studio picture of each system instead */
+var pic=null;function flat(id){var s=D.filter(function(x){return x.id===id})[0]||D[0];if(!pic){pic=document.createElement('img');pic.className='flat';el.insertBefore(pic,el.firstChild)}pic.src='part-'+s.id+'.webp';pic.alt=s.name;document.querySelectorAll('[data-sys]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.sys===s.id)});document.dispatchEvent(new CustomEvent('q4system',{detail:s}))}
+function fail(){el.classList.add('no3d');real=null;if(el.dataset.start==='systems')flat((location.hash||'').slice(1)||'eng')}
 load('vendor-three.min.js').then(function(){return load('vendor-real-real3d.js')}).then(function(){
  var c=document.createElement('canvas');R=new THREE.WebGLRenderer({canvas:c,antialias:true,powerPreference:'high-performance'});R.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth<700?1.75:2));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.9;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
  S=new THREE.Scene();cam=new THREE.PerspectiveCamera(36,1,.25,600);real=Q4R.exterior();S.add(real);night=new THREE.Color(0x03173a);
@@ -46,5 +48,5 @@ load('vendor-three.min.js').then(function(){return load('vendor-real-real3d.js')
   R.shadowMap.needsUpdate=true;var want=(location.hash||'').slice(1),f=el.dataset.start==='systems'?system(D.some(function(s){return s.id===want})?want:'eng'):Promise.resolve();
   return f.then(function(){if(el.dataset.start!=='systems')go(VIEW.whole);cur=goal||cur;goal=null;mark();requestAnimationFrame(step);setTimeout(function(){el.classList.add('live');R.shadowMap.needsUpdate=true;dirty=true},500);setTimeout(function(){R.shadowMap.needsUpdate=true;dirty=true},2500)})})
 }).catch(function(e){console.warn(e);fail()});
-window.Q4STAGE={system:system,go:go,view:VIEW};
+window.Q4STAGE={system:function(i){return real||!pic?system(i):flat(i)},go:go,view:VIEW};
 })();
