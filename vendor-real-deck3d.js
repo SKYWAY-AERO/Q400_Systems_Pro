@@ -364,7 +364,9 @@ irradiance=vB*uB*PI;iblIrradiance=vec3(0.);
 #endif`)};m.customProgramCacheKey=()=>'dk'+spec;return m}
 /* phones with little memory get half-size pictures */
 function half(t){const i=t.image;if(!i||!i.width||i.width<900)return;const c=document.createElement('canvas');c.width=i.width>>1;c.height=i.height>>1;c.getContext('2d').drawImage(i,0,0,c.width,c.height);t.image=c;t.needsUpdate=true}
-function tx(name,o={}){const p='vendor/real/'+name+'.webp',t=new(T().TextureLoader)().load(window.Q4EMB&&Q4EMB.bin?Q4EMB.bin(p,'image/webp'):p,()=>{if(navigator.deviceMemory&&navigator.deviceMemory<4)half(t);o.cb()},undefined,o.cb);t.encoding=T().sRGBEncoding;t.anisotropy=o.an||8;if(o.rep){t.wrapS=t.wrapT=T().RepeatWrapping}return t}
+function tx(name,o={}){const p='vendor-real-'+name+'.webp',u=window.Q4EMB&&Q4EMB.bin?Q4EMB.bin(p,'image/webp'):p,t=new(T().Texture)();let n=0;t.encoding=T().sRGBEncoding;t.anisotropy=o.an||8;if(o.rep)t.wrapS=t.wrapT=T().RepeatWrapping;
+ /* tries again by itself when the internet is weak */
+ const go=()=>new(T().ImageLoader)().load(u+(n&&!window.Q4EMB?'?t='+n:''),i=>{t.image=i;t.needsUpdate=true;if(navigator.deviceMemory&&navigator.deviceMemory<4)half(t);o.cb()},undefined,()=>{if(++n<12)setTimeout(go,Math.min(8000,700*n));else o.cb()});go();return t}
 const MM={};function mats(cb){if(MM.steel)return MM;U={value:2.3};let n=0;const LD={};const got=()=>{if(!--n)cb&&cb()};const ld=(a,o)=>{if(LD[a])return LD[a];n++;return LD[a]=tx(a,Object.assign({cb:got},o))};const fb={};
  for(const k in MT){const[c,r,mt,o={}]=MT[k],q={color:c,roughness:r,metalness:mt};if(o.t){fb[o.t]=fb[o.t]||ld('fb_'+o.t,{rep:1});q.map=fb[o.t];if(o.b){q.bumpMap=fb[o.t];q.bumpScale=o.b}}if(o.e){q.emissive=new(T().Color)(o.e);q.emissiveIntensity=o.k||1}const m=new(T().MeshStandardMaterial)(q);MM[k]=light(m,k==='hood'||k==='sheep'||k==='carpet'||k==='aisle'?.25:1)}
  for(const k in ART)MM[k]=light(new(T().MeshStandardMaterial)({map:ld(ART[k],{an:12}),roughness:.6,metalness:.02}),.8);
