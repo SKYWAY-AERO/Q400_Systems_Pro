@@ -1,3 +1,4 @@
+try{sessionStorage.q4in=1}catch(e){}
 (function(){var h=document.querySelector('header'),m=document.querySelector('.mbtn');
 function menu(o){h.classList.toggle('menu',o);m.setAttribute('aria-expanded',o);m.textContent=o?'Close':'Menu'}
 m.addEventListener('click',function(){menu(!h.classList.contains('menu'))});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&h.classList.contains('menu')){menu(false);m.focus()}});
