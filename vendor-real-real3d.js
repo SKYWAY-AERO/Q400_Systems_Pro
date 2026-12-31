@@ -154,7 +154,7 @@ function build(){const o={},A=(k,...g)=>(o[k]=o[k]||[]).push(...g);
  /* SKYWAY AERO name on both sides, read from nose to tail on the left and tail to nose on the right */
  {const w=9.35,h=9.35/12.94,z0=3.12,a0=angY(1,.80),a1=a0+h/1.367;for(const q of[1,-1])A('dec',grid(90,9,(u,v)=>{const z=z0-w*u,a=lerp(a0,a1,v);return[...Fn(z,q*a,.0045),q>0?u:1-u,1-v]},q>0))}
  /* dorsal fin fillet */
- A('fin',grid(40,15,(u,v,i,j)=>{const z=lerp(-12.6,-19.0,u),a=(v*2-1)*PI/2,h=1.12*u**1.25,b=F(z,0)[1]-.05,w=lerp(.02,.185,u**.7),s=Math.sin(a),c=Math.cos(a);return[w*Math.sign(s)*Math.abs(s)**1.0*(1+.5*(1-c)),b+(h+.05)*c**.6,z,...fuv(z,b+h*c,s)]}));
+ A('fin',grid(40,15,(u,v,i,j)=>{const z=lerp(-12.6,-19.0,u),a=(v*2-1)*PI/2,h=1.12*u**1.25,b=F(z,0)[1]-.05,w=lerp(.02,.185,u**.7),s=Math.sin(a),c=Math.cos(a);return[w*Math.sign(s)*Math.abs(s)**1.0*(1+.5*(1-c)),b+(h+.05)*c**.6,z,...fuv(z,b+h*c,s)]},true));
  /* wing: box, flaps, ailerons, spoilers */
  const st=(a,b)=>Math.max(4,Math.round((b-a)/.45));const wp=(a,b,f0,f1,q={})=>both(surf3(wing,a,b,f0,f1,Object.assign({n:st(a,b),m:f0?7:20,uv:wuv},q)));
  A('wing',wp(0,4.6,0,.745),wp(4.6,10.24,0,.745),wp(10.24,13.92,0,.735),both(surf3(wing,13.92,14.215,0,1,{n:9,m:20,uv:wuv})));

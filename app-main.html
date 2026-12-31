@@ -20,7 +20,7 @@ const go=()=>{clearInterval(t);t=setInterval(step,15000);step()};go();addEventLi
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&g&&Date.now()-chk>120000){chk=Date.now();g.update().catch(()=>{})}});
 N.addEventListener('message',e=>{if(e.data!=='q4saved')return;clearInterval(t);let old;try{old=localStorage.q4saved;localStorage.q4saved=1}catch(x){old=1}if(!old&&!seen++&&window.Q4&&Q4.toast)Q4.toast('Everything is saved on this device. The app also opens without internet.')});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}})</script>
-<script>window.Q4_VERSION='3.9.3';window.Q4_KEYID='93129691872a9c67'</script><script src="pictures.js"></script><script src="pack.js"></script><script src="firebase-config.js"></script><script src="icons.js"></script><script src="look.js"></script><script src="auth.js"></script>
+<script>window.Q4_VERSION='3.9.4';window.Q4_KEYID='93129691872a9c67'</script><script src="pictures.js"></script><script src="pack.js"></script><script src="firebase-config.js"></script><script src="icons.js"></script><script src="look.js"></script><script src="auth.js"></script>
 <style>
 /* VOICE   work tool for line pilots – calm, exact, night-flight-deck
    IDEA    the Q400 glass cockpit: black glass, EFIS cyan/green/amber/magenta, B612 lettering made for cockpit screens
@@ -169,7 +169,7 @@ mark{background:var(--glass);color:#ffe08a;border-radius:3px;padding:0 1px}
 .ck3[hidden],.ck2[hidden]{display:none!important}
 .c3-stage{position:relative;height:min(74vh,720px);min-height:380px;background:#cfd6dc}
 .c3-stage canvas{display:block;width:100%!important;height:100%!important;touch-action:none}
-.c3-load{position:absolute;inset:0;display:grid;place-items:center;color:#1d2a36;font-weight:600}
+.c3-load{position:absolute;inset:0;display:grid;place-items:center;color:#1d2a36;font-weight:600;background:#cfd6dc}
 .c3-bar{display:flex;gap:8px;align-items:center;padding:8px;background:#2a3038;flex-wrap:wrap}
 .c3-views{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
 .c3-views button{flex:none;border:1px solid #3a4552;background:#1c222a;color:#cfdbe8;border-radius:999px;padding:6px 12px;font-size:12.5px}
@@ -1655,7 +1655,7 @@ greet();
 <script>
 {
 const Q=window.Q4,{$,$$,esc,store}=Q,root=document.documentElement;
-const VER='3.9.3';
+const VER='3.9.4';
 const ver=()=>'v'+VER;
 
 /* ---------- display modes and text size ---------- */
@@ -3366,8 +3366,9 @@ function segOn(s,key){const y=s.sys,e=s.e;switch(key){
  case 'rMCL':return y.rating==='MCL';case 'rMCR':return y.rating==='MCR';case 'fthr1':return e[0].fthr;case 'fthr2':return e[1].fthr;
  case 'f_APUPWR':case 'f_APUSTART':case 'f_APUGEN':case 'f_APUBL':return y[key]}
  let m;if(m=key.match(/^jam_(.+)$/))return 0;if(m=key.match(/^off_(.+)$/))return y.pfcs[m[1]];return 0}
-function overlay(s,tab){const y=s.sys,e=s.e;let g='';const cwpLit=s.lit||new Set();
- for(const h of H){if(h.tab!==tab)continue;const {x:X,y:Y,w,h:HH}=h;
+const SOLID=new Set(['rtog','toggle2','sel3','rot3','gear','lever']);
+function overlay(s,tab,solid){const y=s.sys,e=s.e;let g='';const cwpLit=s.lit||new Set();
+ for(const h of H){if(h.tab!==tab)continue;if(solid&&(SOLID.has(h.type)||(h.type==='lamp'&&h.round)))continue;const {x:X,y:Y,w,h:HH}=h;
   if(h.type==='light'){const on=lampOn(s,h);if(on)g+=`<rect x="${X}" y="${Y}" width="${w}" height="${HH}" rx="3" fill="${h.col}" opacity=".88"/>`+h.txt.map((t,i)=>`<text x="${X+w/2}" y="${Y+(i?HH*.82:HH*.45)}" text-anchor="middle" font-size="${i?HH*.2:HH*.34}" font-weight="700" fill="#fff" ${F}>${t}</text>`).join('');else g+=`<rect x="${X}" y="${Y}" width="${w}" height="${HH}" rx="3" fill="#000" opacity=".45"/>`}
   else if(h.type==='lamp'){const on=lampOn(s,h);g+=on?(h.round?`<circle cx="${X+w/2}" cy="${Y+HH/2}" r="${w/2}" fill="${h.col}" opacity=".95"/><circle cx="${X+w/2}" cy="${Y+HH/2}" r="${w/2+5}" fill="${h.col}" opacity=".25"/>`:`<rect x="${X}" y="${Y}" width="${w}" height="${HH}" rx="3" fill="${h.col}" opacity=".35"/>`):(h.round?`<circle cx="${X+w/2}" cy="${Y+HH/2}" r="${w/2}" fill="#202020" opacity=".7"/>`:`<rect x="${X}" y="${Y}" width="${w}" height="${HH}" rx="3" fill="#000" opacity=".55"/>`)}
   else if(h.type==='swl'){for(const [a,b,c,d,col,txt,key] of h.seg){const on=segOn(s,key);const sx=X+a*w,sy=Y+b*HH,sw=(c-a)*w,sh=(d-b)*HH;g+=on?`<rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="2" fill="${col}" opacity=".3"/>`+(txt?`<text x="${sx+sw/2}" y="${sy+sh*.72}" text-anchor="middle" font-size="${Math.min(sh*.62,sw/txt.length*1.5)}" font-weight="700" fill="${col}" ${F}>${txt}</text>`:''):`<rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="2" fill="#080808" opacity=".72"/>`}}
@@ -3377,20 +3378,20 @@ function overlay(s,tab){const y=s.sys,e=s.e;let g='';const cwpLit=s.lit||new Set
    g+=`<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy+(on?-w*.62:w*.62)}" stroke="#d8d8d8" stroke-width="${w*.2}" stroke-linecap="round"/><circle cx="${cx}" cy="${cy+(on?-w*.62:w*.62)}" r="${w*.17}" fill="#f2f2f2"/>`+`<circle cx="${cx}" cy="${cy}" r="${w*.55}" fill="none" stroke="${on?GN:'#666'}" stroke-width="2.4" opacity=".9"/>`}
   else if(h.type==='knob'){const cx=X+w/2,cy=Y+HH/2;let ang=null;
    if(h.kind==='ign')ang=y.ign[h.n]?-90:-140;else if(h.kind==='blflow')ang={MIN:-135,NORM:-90,MAX:-45}[y.blflow];else if(h.kind==='xfer')ang=y.xfer===1?-135:y.xfer===2?-45:-90;else if(h.kind==='gpws')ang={10:-30,15:0,35:30}[y.gpws];
-   if(ang!=null){const a=ang*Math.PI/180;g+=`<line x1="${cx}" y1="${cy}" x2="${cx+w*.42*Math.cos(a)}" y2="${cy+w*.42*Math.sin(a)}" stroke="#fff" stroke-width="${w*.07}" stroke-linecap="round"/>`}
-   if(h.kind==='hdg'||h.kind==='alt')g+=`<text x="${cx}" y="${Y-6}" text-anchor="middle" font-size="16" font-weight="700" fill="${CY}" ${F}>${h.kind==='hdg'?String(y.fg.hdgBug).padStart(3,'0'):y.fg.altSel}</text>`}
-  else if(h.type==='ext3'){const x=e[+h.c[4]-1];const sel=x.extg;const cy=Y+HH/2,cx=X+w/2;const dy=sel==='AFT'?-14:sel==='FWD'?14:0;g+=`<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy+dy}" stroke="#eee" stroke-width="6" stroke-linecap="round"/>`+(x.pulled?`<text x="${cx}" y="${Y+HH+14}" text-anchor="middle" font-size="12" font-weight="700" fill="${AM}" ${F}>ARMED</text>`:'')}
+   if(ang!=null&&!solid){const a=ang*Math.PI/180;g+=`<line x1="${cx}" y1="${cy}" x2="${cx+w*.42*Math.cos(a)}" y2="${cy+w*.42*Math.sin(a)}" stroke="#fff" stroke-width="${w*.07}" stroke-linecap="round"/>`}
+   if(h.kind==='hdg'||h.kind==='alt')g+=`<text x="${cx}" y="${solid?Y-34:Y-6}" text-anchor="middle" font-size="16" font-weight="700" fill="${CY}" ${F}>${h.kind==='hdg'?String(y.fg.hdgBug).padStart(3,'0'):y.fg.altSel}</text>`}
+  else if(h.type==='ext3'){const x=e[+h.c[4]-1];const sel=x.extg;const cy=Y+HH/2,cx=X+w/2;const dy=sel==='AFT'?-14:sel==='FWD'?14:0;g+=(solid?'':`<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy+dy}" stroke="#eee" stroke-width="6" stroke-linecap="round"/>`)+(x.pulled?`<text x="${cx}" y="${Y+HH+14}" text-anchor="middle" font-size="12" font-weight="700" fill="${AM}" ${F}>ARMED</text>`:'')}
   else if(h.type==='sel3'){const cx=X+w/2,cy=Y+HH/2,dx=y.startSel===1?-12:y.startSel===2?12:0;g+=`<line x1="${cx}" y1="${cy}" x2="${cx+dx}" y2="${cy-8}" stroke="#eee" stroke-width="6" stroke-linecap="round"/>`}
   else if(h.type==='rot3'){const cx=X+w/2,cy=Y+HH/2,a={OFF:-135,ARM:-90,ON:-45}[y.emer]*Math.PI/180;g+=`<line x1="${cx}" y1="${cy}" x2="${cx+16*Math.cos(a)}" y2="${cy+16*Math.sin(a)}" stroke="#fff" stroke-width="4"/>`}
-  else if(h.type==='pull'){const x=e[h.n-1];if(x.fire)g+=`<rect x="${X+8}" y="${Y+6}" width="${w-16}" height="${HH-12}" rx="4" fill="#ff3030" opacity="${Math.floor(s.t*3)%2?.65:.35}"/>`;if(x.pulled)g+=`<rect x="${X+w/2-22}" y="${Y+HH}" width="44" height="18" fill="#141414"/><text x="${X+w/2}" y="${Y+HH+32}" text-anchor="middle" font-size="13" font-weight="700" fill="#ffd2d2" ${F}>PULLED</text>`}
+  else if(h.type==='pull'){const x=e[h.n-1];if(x.fire)g+=`<rect x="${X+8}" y="${Y+6}" width="${w-16}" height="${HH-12}" rx="4" fill="#ff3030" opacity="${Math.floor(s.t*3)%2?.65:.35}"/>`;if(x.pulled&&!solid)g+=`<rect x="${X+w/2-22}" y="${Y+HH}" width="44" height="18" fill="#141414"/><text x="${X+w/2}" y="${Y+HH+32}" text-anchor="middle" font-size="13" font-weight="700" fill="#ffd2d2" ${F}>PULLED</text>`}
   else if(h.type==='gear'){const up=s.gear==='UP';g+=`<image href="${IMG('gear.png')}" x="${X}" y="${Y+(up?-58:0)}" width="${w}" height="${HH}"/>`}
   else if(h.type==='lever'){if(h.lev==='pl'&&h.n>=0){const yy=PLY[nearPL(e[h.n].pla)];g+=`<image href="${IMG(h.n?'pl2.png':'pl1.png')}" x="${h.n?578:418}" y="${dragY(h)??yy}" width="${h.n?146:160}" height="126"/>`}
    if(h.lev==='cl'&&h.n>=0){const yy=CLY[e[h.n].cl]??CLY['MIN/850'];g+=`<image href="${IMG(h.n?'cl2.png':'cl1.png')}" x="${h.n?906:816}" y="${dragY(h)??yy}" width="${h.n?99:90}" height="99"/>`}
    if(h.lev==='flap'){g+=`<image href="${IMG('flap.png')}" x="1095" y="${dragY(h)??(FLY[s.flaps]??FLY[0])}" width="80" height="164"/>`}
    if(h.lev==='brake'){g+=`<image href="${IMG('brake.png')}" x="118" y="${dragY(h)??(s.brake==='PARK'?BRY.PARK:BRY.OFF)}" width="234" height="89"/>`}}
  }
- if(tab==='deck'){for(const [k,X,Y,w,h,fn] of SCREENS)g+=`<svg x="${X}" y="${Y}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" overflow="hidden">${fn(s,w,h)}</svg>`}
- if(tab==='cwp'||(tab==='ovh'&&cur!=='all'))g+=cwpOverlay(cwpLit,tab);
+ if(tab==='deck'&&!solid){for(const [k,X,Y,w,h,fn] of SCREENS)g+=`<svg x="${X}" y="${Y}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" overflow="hidden">${fn(s,w,h)}</svg>`}
+ if(tab==='cwp'||(tab==='ovh'&&(cur!=='all'||solid)))g+=cwpOverlay(cwpLit,tab);
  return g}
 /* caution / warning panel: 14 columns x 7 rows, positions from IMG_0011 (cwp tab) and the poster (overhead tab) */
 const CWPL=[["PITCH TRIM","ELEVATOR FEEL","ELEVATOR ASYMMETRY","ELEVATOR PRESS","#3 HYD PUMP","EMER LTS DISARMED","CABIN PRESS"],["L AC BUS","R AC BUS","DC BUS","L TRU","R TRU","INTERNAL DOORS","CHECK FIRE DET"],["PITOT HEAT STBY","PITOT HEAT 1","ENG ADPT HEAT 1","WSHLD CTRL","WSHLD HOT","SIDE WDO HOT","SMOKE"],["ICE DETECT FAIL","PITOT HEAT 2","ENG ADPT HEAT 2","PROP DEICE","DEICE TIMER","DEICE PRESS","TOUCHED RUNWAY"],["FLT COMPT DUCT HOT","CABIN DUCT HOT","CABIN PACK HOT","FLT COMPT PACK HOT","L TRU HOT","R TRU HOT",""],["#1 HYD ISO VLV","#2 HYD ISO VLV","STBY BATTERY","MAIN BATTERY","AUX BATTERY","AVIONICS",""],["#1 PEC","#1 BLEED HOT","#1 DC GEN HOT","#1 AC GEN HOT","#1 HYD FLUID HOT","#1 FUEL FLTR BYPASS","#1 ENG OIL PRESS"],["#1 ENG FUEL PRESS","#1 ENG HYD PUMP","#1 DC GEN","#1 AC GEN","#1 ENG FADEC","#1 TANK FUEL LOW","#1 ENG FADEC FAIL"],["#2 ENG FUEL PRESS","#2 ENG HYD PUMP","#2 DC GEN","#2 AC GEN","#2 ENG FADEC","#2 TANK FUEL LOW","#2 ENG FADEC FAIL"],["#2 PEC","#2 BLEED HOT","#2 DC GEN HOT","#2 AC GEN HOT","#2 HYD FLUID HOT","#2 FUEL FLTR BYPASS","#2 ENG OIL PRESS"],["ROLL SPLR INBD GND","#1 STBY HYD PUMP HOT","ROLL SPLR INBD HYD","#1 RUD HYD","RUD CTRL","APU","STBY BAT HOT"],["ROLL SPLR OUTBD GND","SPLR OUTBD","ROLL SPLR OUTBD HYD","#2 RUD HYD","FLAP DRIVE","FLAP POWER","AUX BAT HOT"],["#1 STALL SYST FAIL","#2 STALL SYST FAIL","PUSHER SYST FAIL","INBD ANTISKID","LDG GEAR INOP","NOSE STEERING","MAIN BAT HOT"],["FLT DATA RECORDER","GPWS","PARKING BRAKE","OUTBD ANTISKID","WT ON WHEELS","FUELING ON","FUSELAGE DOORS"]];
@@ -3461,100 +3462,94 @@ let lastSig='';function render(){if(!S||!$('#ckdyn'))return;sysInit(S);const htm
  /* attention dots on tabs */const lit=S.lit||new Set();const red=[...lit].some(c=>CASW.has(c))||S.e.some(x=>x.fire);$$('[data-ckt] i').forEach(i=>{i.className=(i.parentNode.dataset.ckt==='cwp'||i.parentNode.dataset.ckt==='ovh')&&lit.size?(red?'r':'a'):''})}
 function focus(c){/* zoom to the control a procedure step expects */if(!c)return;const k=String(c).replace('#','');const map=[[/^PL|^CL|^FLAPS|^BRAKE/,'ped',1],[/^PULL|^EXTG/,'ovh',1],[/^AUX|^ALTF/,'ped',0],[/^BLEED/,'ovh',4],[/^GEAR/,'deck',3],[/^AP|^GA|^FG/,'deck',1],[/^MW/,'deck',1]];
  for(const [re,t,vi] of map){if(re.test(k)){let v;if(cur==='all'){const tv=TABS[t].views[vi][1],[ox,oy]=OFF[t];v=[tv[0]+ox,tv[1]+oy,tv[2],tv[3]]}else{if(cur!==t)setTab(t);v=TABS[t].views[vi][1]}setVB(fitAR(v,$('#ckstage').clientWidth/$('#ckstage').clientHeight));return}}}
-Q.ck2={_:{H,TABS,OFF,MY,overlay,cwpOverlay,tapLocal,stepLever,snap,fire,startY,levLim,setImg(f){IMG=f},setDrag(h,y){dragLev=h?{h,y,start:y,y0:0,moved:true}:null},get S(){return S},set S(v){S=v},set cb(f){onCtl=f}},mount(host,state,cb){S=state;onCtl=cb;sysInit(S);if(!host.querySelector('#cksvg'))build(host);else render()},setState(s){S=s;sysInit(S);lastSig='';render()},render,focus,sysStep,act,elec,hyd,PLA};
+Q.ck2={_:{H,TABS,OFF,MY,overlay,SCREENS,lampOn,dragY,cwpOverlay,tapLocal,stepLever,snap,fire,startY,levLim,setImg(f){IMG=f},setDrag(h,y){dragLev=h?{h,y,start:y,y0:0,moved:true}:null},get S(){return S},set S(v){S=v},set cb(f){onCtl=f}},mount(host,state,cb){S=state;onCtl=cb;sysInit(S);if(!host.querySelector('#cksvg'))build(host);else render()},setState(s){S=s;sysInit(S);lastSig='';render()},render,focus,sysStep,act,elec,hyd,PLA};
 }
 
 {
 /* Q400 3D cockpit for the emergency simulator.
-   Original simple cockpit geometry; the panels carry the user's own flight-deck artwork with the live overlay drawn on
-   top (switch positions, lights, levers, live screens) from the same systems model as the 2D panels. The camera moves
+   The real flight deck of Aircraft 3D (vendor/real/deck3d.js): switches, levers, lamps and displays follow the same
+   systems model as the 2D panels. The camera moves
    to each control a procedure step needs; taps and lever drags work directly on the 3D panels. */
 const Q=window.Q4,{$,$$,esc,store}=Q;
 const need=src=>{const L=window.Q4ND=window.Q4ND||{};const first=src.includes('three.min')?null:src.includes('sys3d')?'vendor-real-real3d.js':'vendor-three.min.js';return L[src]||(L[src]=(first?need(first):Promise.resolve()).then(()=>new Promise((res,rej)=>{if(src.includes('three.min')&&window.THREE)return res();if(src.includes('real3d')&&window.Q4R)return res();if(src.includes('sys3d')&&window.Q4R&&Q4R.part)return res();const s=document.createElement('script');if(window.Q4EMB){try{s.textContent=Q4EMB.text(src);document.head.appendChild(s);return res()}catch(e){return rej(e)}}s.async=false;s.src=src;s.onload=res;let k=0;s.onerror=()=>{if(k>3)return rej(new Error(src));k++;s.remove();setTimeout(()=>{const x=document.createElement('script');x.async=false;x.src=src+'?t='+k;x.onload=res;x.onerror=s.onerror;document.head.appendChild(x)},900*k)};document.head.appendChild(s)})).catch(e=>{delete L[src];throw e}))};
 const C2=()=>Q.ck2&&Q.ck2._;
 const IMGSRC=n=>window.Q4EMB&&Q4EMB.bin?Q4EMB.bin('ck-'+n,n.endsWith('.png')?'image/png':'image/webp'):'ck-'+n;
-let R,scene,cam,host,built=false,building=null,S=null,onCtl=null,panels={},sprites={},need3=true,anim=null,hl=null,hlT=0,auto=store.get('ck3auto',true),raf=0,dirty=true,lastScreens=0,busyTex={};
-/* ---------- panel placement (metres; x right, y up, z aft; eye between and behind the seats) ---------- */
-const P={main:{w:1.86},glare:{w:1.88},ovh:{w:.96},pedF:{w:.43},pedR:{w:.43}};
-const EYE0=[0,1.26,.6],LOOK0=[0,.97,-.9];
-const VIEWS=[['Forward',EYE0,LOOK0],['Glareshield',[0,1.3,-.25],[0,1.2,-1.05]],['Captain PFD · MFD',[-.42,1.12,-.25],[-.42,.96,-.95]],['Engine display',[0,1.12,-.28],[0,.96,-.95]],['F/O MFD · PFD',[.42,1.12,-.25],[.42,.96,-.95]],
- ['Overhead',[0,1.05,.2],[0,1.75,-.5]],['Fire panel',[0,1.25,.15],[0,1.86,-.27]],['Caution panel',[0,1.15,-.25],[0,1.6,-.92]],['Pedestal',[0,1.35,.25],[0,.72,-.45]],['Power levers',[0,1.2,.05],[0,.8,-.6]]];
-function cfg(){const m=C2();return {main:{img:'main.webp',W:3358,H:912,tab:'deck',oy:398,ox:0},glare:{img:'glare.webp',W:3388,H:392,tab:'deck',oy:0,ox:0},ovh:{img:'ovh.webp',W:1715,H:1495,tab:'ovh',oy:0,ox:0},ped:{img:'ped.webp',W:1295,H:2635,tab:'ped',oy:0,ox:0}}}
-const SCALE={main:.62,glare:.62,ovh:.85,ped:.62};
+let R,scene,cam,host,built=false,building=null,S=null,onCtl=null,panels={},deck=null,parts={},disp=[],out=null,pick3=[],anim=null,hl=null,hlT=0,auto=store.get('ck3auto',true),raf=0,dirty=true,look=null;
+/* metres in aircraft axes: x left, y up, z forward */
+const EYE0=[0,1.47,5.20],LOOK0=[0,1.13,6.80];
+const near=(k,x,y,d,up=0,aft=0)=>()=>{const q=Q4D.at(k,x,y);return[[q.p[0]+q.n[0]*d,q.p[1]+q.n[1]*d+up,q.p[2]+q.n[2]*d-aft],q.p]};
+const VIEWS=[['Forward',()=>[EYE0,LOOK0]],['Captain seat',()=>[[.53,1.38,5.90],[.44,1.10,6.80]]],['F/O seat',()=>[[-.53,1.38,5.90],[-.44,1.10,6.80]]],['Glareshield',near('glare',1694,200,.66,.08)],['Captain PFD · MFD',near('main',760,350,.60,.06)],['Engine display',near('main',1679,330,.50,.06)],['F/O MFD · PFD',near('main',2598,350,.60,.06)],
+ ['Overhead',near('ovh',857,700,.62)],['Fire panel',near('ovh',857,205,.33)],['Caution panel',near('ovh',860,1378,.36)],['Pedestal',near('ped',647,560,.62,.05)],['Power levers',near('ped',647,1250,.60,.02,.12)]];
+const CFG={glare:{img:'dk_glare.webp',W:3388,H:392,tab:'deck',s:1},main:{img:'dk_main.webp',W:3358,H:912,tab:'deck',s:1},ovh:{img:'dk_ovh.webp',W:1715,H:1495,tab:'ovh',s:1.3},ped:{img:'dk_ped.webp',W:1295,H:2635,tab:'ped',s:1.15}};
+const loadImg=src=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src});
+/* a picture that is asked for again when the line is weak */
+const surely=async src=>{for(let n=0;;n++){try{return await loadImg(src+(n&&!window.Q4EMB?'?t='+n:''))}catch(e){if(n>10)throw e;await new Promise(r=>setTimeout(r,Math.min(6000,600*(n+1))))}}};
+const OUT=/^r_(wing|spoil|nac|boot|burnt|chin|tyre|hub|strut)$/;
 /* ---------- build ---------- */
 async function build(){if(built)return;if(building)return building;building=(async()=>{
- await need('vendor-three.min.js');const T=THREE;
- R=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.outputEncoding=T.sRGBEncoding;
- scene=new T.Scene();scene.background=new T.Color(0xdfe5ea);scene.fog=new T.Fog(0xe4e9ee,6,40);
- cam=new T.PerspectiveCamera(64,1,.03,200);cam.position.set(...EYE0);cam.lookAt(new T.Vector3(...LOOK0));
- scene.add(new T.HemisphereLight(0xf4f8ff,0x3a4048,1.05));const sun=new T.DirectionalLight(0xffffff,.55);sun.position.set(2,5,3);scene.add(sun);
- const shell=new T.MeshStandardMaterial({color:0x56606b,roughness:.85,metalness:.05}),shellD=new T.MeshStandardMaterial({color:0x2c3239,roughness:.9}),shellL=new T.MeshStandardMaterial({color:0x8e98a3,roughness:.8}),
-  fabric=new T.MeshStandardMaterial({color:0xc9ccd0,roughness:1}),blackM=new T.MeshStandardMaterial({color:0x15181c,roughness:.6}),frame=new T.MeshStandardMaterial({color:0x9aa3ad,roughness:.5,metalness:.3});
- const box=(w,h,d,m,x,y,z,rx=0,ry=0,rz=0)=>{const b=new T.Mesh(new T.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.rotation.set(rx,ry,rz);scene.add(b);return b};
- /* panels with their artwork as live canvas textures */
- const c=cfg();
- const mkPanel=(key,w,h,uv0,uv1,pos,rx,tex)=>{const g=new T.PlaneGeometry(w,h);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++){uv.setY(i,uv0+(uv1-uv0)*uv.getY(i))}uv.needsUpdate=true;
-  const m=new T.Mesh(g,new T.MeshBasicMaterial({map:tex,toneMapped:false}));m.position.set(...pos);m.rotation.x=rx;m.userData={key,w,h,uv0,uv1};scene.add(m);return m};
- for(const k of Object.keys(c)){const cv=document.createElement('canvas');cv.width=Math.round(c[k].W*SCALE[k]);cv.height=Math.round(c[k].H*SCALE[k]);const tex=new T.CanvasTexture(cv);tex.encoding=T.sRGBEncoding;tex.anisotropy=Math.min(4,R.capabilities.getMaxAnisotropy());tex.generateMipmaps=false;tex.minFilter=T.LinearFilter;panels[k]={...c[k],cv,ctx:cv.getContext('2d'),tex,meshes:[],base:null,sig:''}}
- const mH=P.main.w*912/3358,gH=P.glare.w*392/3388,oH=P.ovh.w*1495/1715,pFH=P.pedF.w*1750/1295,pRH=P.pedR.w*885/1295;
- const mrx=-.16,mc=[0,1.0,-.95];panels.main.meshes.push(mkPanel('main',P.main.w,mH,0,1,mc,mrx,panels.main.tex));
- const topM=[0,mc[1]+mH/2*Math.cos(mrx),mc[2]+mH/2*Math.sin(mrx)];const grx=-.55;const gc=[0,topM[1]+gH/2*Math.cos(grx),topM[2]+gH/2*Math.sin(grx)];panels.glare.meshes.push(mkPanel('glare',P.glare.w,gH,0,1,gc,grx,panels.glare.tex));
- const orx=Math.PI/2-.42,oc=[0,1.79,-.52];panels.ovh.meshes.push(mkPanel('ovh',P.ovh.w,oH,0,1,oc,orx,panels.ovh.tex));
- const frx=-(Math.PI/2-.35),fc=[0,.661,-.607];const fUp=[Math.cos(frx),Math.sin(frx)];panels.ped.meshes.push(mkPanel('ped',P.pedF.w,pFH,885/2635,1,fc,frx,panels.ped.tex));
- const fBot=[fc[1]-pFH/2*Math.cos(frx),fc[2]-pFH/2*Math.sin(frx)];const rrx=-(Math.PI/2-.08);const rc=[0,fBot[0]-pRH/2*Math.cos(rrx),fBot[1]-pRH/2*Math.sin(rrx)];panels.ped.meshes.push(mkPanel('ped',P.pedR.w,pRH,0,885/2635,rc,rrx,panels.ped.tex));
- /* cockpit shell around the panels */
- const gTop=[gc[1]+gH/2*Math.cos(grx),gc[2]+gH/2*Math.sin(grx)];box(2.1,.04,.42,shellD,0,gTop[0]+.01,gTop[1]-.21);   // glareshield coaming top
- box(2.1,mH+.12,.05,shellD,0,mc[1],-1.0,mrx);                                  // panel backing
- box(2.15,.78,.3,shell,0,.39,-1.07);                                           // under-panel
- box(.5,.5,1.05,shell,0,.27,-.42);                                             // pedestal body
- box(.47,.36,.12,shell,0,.6,-.93);
- box(1.08,.08,1.1,shellL,0,1.92,-.48,Math.PI/2-.42-Math.PI/2);                 // overhead housing
- box(.08,.5,1.0,shellD,-.52,1.82,-.48,0,0,-.35);box(.08,.5,1.0,shellD,.52,1.82,-.48,0,0,.35);
- box(.12,.05,.12,blackM,0,1.66,-1.0);                                          // wet compass / centre post
- /* side consoles, floor, walls */
- box(.42,.62,1.4,shell,-.98,.42,-.25);box(.42,.62,1.4,shell,.98,.42,-.25);box(.42,.03,1.4,shellL,-.98,.74,-.25);box(.42,.03,1.4,shellL,.98,.74,-.25);
- box(2.4,.04,3,shellD,0,0,-.2);box(.05,1.3,2.2,shell,-1.22,1.1,-.1);box(.05,1.3,2.2,shell,1.22,1.1,-.1);box(2.5,.06,1.6,shellL,0,2.12,.15);
- /* windshield frame and posts */
- const wy=1.55;box(2.3,.06,.06,frame,0,1.32,-1.28);box(2.3,.06,.06,frame,0,2.0,-1.05);box(.07,.75,.06,frame,0,1.66,-1.18,-.32);
- box(.07,.8,.06,frame,-1.0,1.66,-1.12,-.32,0,.35);box(.07,.8,.06,frame,1.0,1.66,-1.12,-.32,0,-.35);box(.06,.6,1.1,frame,-1.2,1.5,-.6,0,0,.1);box(.06,.6,1.1,frame,1.2,1.5,-.6,0,0,-.1);
- /* outside: apron and hangar, softly lit like an overcast day */
- const g=new T.Mesh(new T.PlaneGeometry(200,200),new T.MeshBasicMaterial({color:0xb9bec3}));g.rotation.x=-Math.PI/2;g.position.y=-2.6;scene.add(g);
- const hang=new T.Mesh(new T.BoxGeometry(60,14,2),new T.MeshBasicMaterial({color:0xf2f4f6}));hang.position.set(0,4,-34);scene.add(hang);
- for(let i=-6;i<=6;i++){const st=new T.Mesh(new T.BoxGeometry(.4,14,.4),new T.MeshBasicMaterial({color:0xd5dade}));st.position.set(i*4.5,4,-32.8);scene.add(st)}
- /* seats and control columns */
- for(const x of [-.5,.5]){box(.5,.12,.5,fabric,x,.48,.15);box(.5,.68,.12,fabric,x,.86,.42,-.12);box(.36,.22,.08,fabric,x,1.32,.47,-.12);box(.12,.42,.12,shellD,x,.22,.15);
-  const col=new T.Mesh(new T.CylinderGeometry(.035,.045,.62,12),blackM);col.position.set(x,.45,-.66);col.rotation.x=-.18;scene.add(col);
-  const yoke=new T.Mesh(new T.TorusGeometry(.13,.018,8,24,Math.PI*1.25),blackM);yoke.position.set(x,.78,-.62);yoke.rotation.set(-.18,0,-Math.PI*0.125+Math.PI);scene.add(yoke);}
- /* sprites with data URLs so the SVG overlay can be drawn into the textures */
- const names=['pl1.png','pl2.png','cl1.png','cl2.png','flap.png','brake.png','gear.png'];
- await Promise.all(names.map(n=>loadImg(IMGSRC(n)).then(im=>{const cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;cv.getContext('2d').drawImage(im,0,0);sprites[n]=cv.toDataURL('image/png')}).catch(()=>{sprites[n]=''})));
- await Promise.all(Object.keys(panels).map(k=>loadImg(IMGSRC(panels[k].img)).then(im=>{panels[k].base=im})));
- built=true})();return building}
-const loadImg=src=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src});
-/* ---------- textures: base artwork + live overlay ---------- */
-function overlayFor(k){const m=C2();if(!m||!S)return '';const p=panels[k];let o='';
- if(k==='main'||k==='glare'){const full=m.overlay(S,'deck');o=full}
- else if(k==='ovh')o=m.overlay(S,'ovh')+m.cwpOverlay(S.lit||new Set(),'ovh');else o=m.overlay(S,'ped');
- return o}
-function hlSvg(k){if(!hl||hl.k!==k)return '';const p=Math.sin(hlT*6)*.5+.5,pad=10+p*10,{x,y,w,h}=hl.r;return `<rect x="${x-pad}" y="${y-pad}" width="${w+pad*2}" height="${h+pad*2}" rx="10" fill="none" stroke="#35d0ff" stroke-width="${7+p*5}" opacity="${.65+p*.35}"/><rect x="${x-pad-8}" y="${y-pad-8}" width="${w+pad*2+16}" height="${h+pad*2+16}" rx="14" fill="none" stroke="#35d0ff" stroke-width="3" opacity="${.35*p}"/>`}
-async function paint(k,force){const p=panels[k];if(!p||!p.base||busyTex[k])return;const m=C2();m.setImg(n=>sprites[n]||'');
- let o=k==='glare'||k==='main'?(paint._deck=paint._deck&&Date.now()-paint._deckT<120?paint._deck:(paint._deckT=Date.now(),overlayFor('main'))):overlayFor(k);
- m.setImg(IMGSRC);
- const vb=k==='main'?`0 ${p.oy} ${p.W} ${p.H}`:`0 0 ${p.W} ${p.H}`;const hlx=hlSvg(k);const sig=o+hlx;if(!force&&sig===p.sig)return;p.sig=sig;
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${p.cv.width}" height="${p.cv.height}" viewBox="${vb}">${o}${k==='main'&&hl&&hl.k==='main'?`<g transform="translate(0 ${p.oy})">${hlx}</g>`:hlx}</svg>`;
- busyTex[k]=true;const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
- try{const im=await loadImg(url);const c=p.ctx;c.clearRect(0,0,p.cv.width,p.cv.height);c.drawImage(p.base,0,0,p.cv.width,p.cv.height);c.drawImage(im,0,0,p.cv.width,p.cv.height);p.tex.needsUpdate=true;dirty=true}catch(e){}
- finally{URL.revokeObjectURL(url);busyTex[k]=false}}
-let texTimer=null,tick=0;function startTex(){if(texTimer)return;texTimer=setInterval(()=>{if(!built||!S||!vis())return;hlT+=.2;tick++;['glare','ovh','ped'].forEach(k=>paint(k));if(tick%2===0||(hl&&hl.k==='main'))paint('main')},220)}
+ await need('vendor-three.min.js');await need('vendor-RoomEnvironment.js');await need('vendor-real-real3d.js');await need('vendor-real-deck3d.js');const T=THREE;
+ R=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1;
+ scene=new T.Scene();scene.background=new T.Color(0x9fb8cf);cam=new T.PerspectiveCamera(62,1,.03,600);cam.position.set(...EYE0);cam.lookAt(new T.Vector3(...LOOK0));
+ const room=new T.PMREMGenerator(R).fromScene(new T.RoomEnvironment(),.04).texture;
+ const ex=Q4R.exterior();ex.children.forEach(o=>{o.visible=!o.name||OUT.test(o.name)});scene.add(ex);out=Q4R.apron(scene,R,()=>{dirty=true});
+ const low=navigator.deviceMemory&&navigator.deviceMemory<4?.6:1;
+ for(const k in CFG){const c=CFG[k],cv=document.createElement('canvas');cv.width=Math.round(c.W*c.s*low);cv.height=Math.round(c.H*c.s*low);const tex=new T.CanvasTexture(cv);tex.encoding=T.sRGBEncoding;tex.anisotropy=8;panels[k]={...c,cv,ctx:cv.getContext('2d'),tex,base:null,sig:''}}
+ const u=window.Q4EMB&&Q4EMB.bin?Q4EMB.bin(Q4D.LIGHT,'application/octet-stream'):Q4D.LIGHT;
+ const[L]=await Promise.all([new Promise(r=>{const l=new T.FileLoader();l.setResponseType('arraybuffer');let n=0;const go=()=>l.load(u+(n&&!window.Q4EMB?'?t='+n:''),b=>r(new Uint8Array(b)),undefined,()=>{if(++n>10)r(null);else setTimeout(go,Math.min(6000,700*n))});go()}),
+  ...Object.keys(panels).map(k=>surely(Q4D.src(panels[k].img)).then(im=>{panels[k].base=im;const p=panels[k];p.ctx.drawImage(im,0,0,p.cv.width,p.cv.height);p.tex.needsUpdate=true}))]);
+ const maps={};for(const k in panels)maps['art_'+k]=panels[k].tex;
+ deck=Q4D.build(L,()=>{dirty=true},{deck:true,set:'sim',maps});Q4D.env(room,'sim');scene.add(deck);parts=deck.userData.parts;deck.children.find(o=>o.name==='deck').children.forEach(o=>{if(o.name==='d_scr_m')o.visible=false});
+ /* five live displays, each with its own sharp picture */
+ Q4D.screens().forEach((g,i)=>{const key=['PFD1','MFD1','ED','MFD2','PFD2'][i],cv=document.createElement('canvas');cv.width=Math.round(700*low);cv.height=Math.round(960*low);const tex=new T.CanvasTexture(cv);tex.encoding=T.sRGBEncoding;tex.anisotropy=8;const n=g.attributes.position.count;g.setAttribute('bk',new T.BufferAttribute(new Uint8Array(n*3).fill(70),3,true));const mt=Q4D.screenMat(tex);mt.envMap=room;const m=new T.Mesh(g,mt);scene.add(m);disp.push({key,cv,ctx:cv.getContext('2d'),tex,sig:''})});
+ /* what a finger can touch: the panels, and the levers and handles that stand above them */
+ const pads=Q4D.pads();for(const k in pads){const m=new T.Mesh(pads[k],new T.MeshBasicMaterial());m.userData.key=k;pick3.push(m)}
+ for(const id of['PL1','PL2','CL1','CL2','FLAPH','BRAKEH','GEARL','PULL1','PULL2'])if(parts[id])parts[id].g.children.forEach(m=>{m.userData.id=id;pick3.push(m)});
+ for(const id in parts)if(/^(BTL|V[12])/.test(id))parts[id].lamp=1;
+ built=true})();building.catch(()=>{building=null});return building}
+/* the view at altitude: deep blue above, bright haze at the horizon, a sea of cloud below */
+let sky0=null,sky1=null;function highSky(){if(sky1)return sky1;const W=2048,H=1024,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),q=g.createLinearGradient(0,0,0,H);[[0,'#123f80'],[.32,'#2562a8'],[.43,'#4f8fcb'],[.478,'#94bfe0'],[.496,'#dbe9f2'],[.503,'#c9d9e5'],[.53,'#8fa9c1'],[.62,'#6f8caa'],[1,'#5f7c9b']].forEach(x=>q.addColorStop(...x));g.fillStyle=q;g.fillRect(0,0,W,H);
+ let r=7;const R1=()=>(r=(r*16807)%2147483647)/2147483647;const puff=(x,y,w,h,col,a)=>{for(const X of[x,x-W,x+W]){g.save();g.translate(X,y);g.scale(w,h);const k=g.createRadialGradient(0,0,0,0,0,1);k.addColorStop(0,`rgba(${col},${a})`);k.addColorStop(.55,`rgba(${col},${a*.55})`);k.addColorStop(1,`rgba(${col},0)`);g.fillStyle=k;g.fillRect(-1,-1,2,2);g.restore()}};
+ for(let i=0;i<1500;i++){const t=R1()**1.9,y=H*(.508+t*.46),z=.16+t*2.6,x=R1()*W,w=(34+R1()*60)*z,h=(4+R1()*7)*z*(1+t);puff(x,y+h*.55,w*1.02,h,'92,116,146',.26+.14*t);puff(x,y,w,h,'255,255,255',.42+.2*t)}
+ for(let i=0;i<46;i++){const x=R1()*W,y=H*(.30+R1()*.15);for(let j=0;j<7;j++)puff(x+(R1()-.5)*190,y+(R1()-.5)*9,50+R1()*110,2+R1()*5,'255,255,255',.20)}
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.mapping=THREE.EquirectangularReflectionMapping;return sky1=t}
+/* ---------- moving parts: follow the systems model ---------- */
+const LEV={pl:12,cl:50,flap:40,brake:62};
+function pose(){if(!built||!S||!S.sys)return;const m=C2(),y=S.sys,e=S.e,D=Q4D;let sig='';const q=[];const set=(id,v,f)=>{if(!parts[id])return;sig+=id+v+';';q.push(f)};
+ for(const h of m.H){const p=parts[h.id];
+  if(h.type==='lever'){if(h.n<0||!p)continue;const v=(m.dragY(h)??m.startY(h))+LEV[h.lev],yy=h.lev==='flap'?Math.max(1118,v):v;set(h.id,Math.round(yy),()=>D.slide(p,yy))}
+  else if(!p)continue;
+  else if(h.type==='rtog'){const on=h.flag==='antiskid'?y.sw.antiskid:h.flag in y.bat?y.bat[h.flag]:y.sw[h.flag];set(h.id,on?1:0,()=>D.turn(p,'x',on?-.42:.42))}
+  else if(h.type==='toggle2')set(h.id,y.ft,()=>D.turn(p,'x',y.ft==='FLIGHT'?-.45:.45));
+  else if(h.type==='sel3')set(h.id,y.startSel||0,()=>D.turn(p,'y',y.startSel===1?-.45:y.startSel===2?.45:0));
+  else if(h.type==='rot3')set(h.id,y.emer,()=>D.turn(p,'x',{OFF:-.45,ARM:0,ON:.45}[y.emer]||0));
+  else if(h.type==='ext3'){const x=e[+h.c[4]-1].extg;set(h.id,x||0,()=>D.turn(p,'x',x==='AFT'?-.45:x==='FWD'?.45:0))}
+  else if(h.type==='knob'){if(h.kind==='xfer')set(h.id,y.xfer||0,()=>D.turn(p,'y',y.xfer===1?-.45:y.xfer===2?.45:0));else{const a=h.kind==='ign'?(y.ign[h.n]?-90:-140):h.kind==='blflow'?{MIN:-135,NORM:-90,MAX:-45}[y.blflow]:h.kind==='gpws'?{10:-30,15:0,35:30}[y.gpws]:null;if(a!=null)set(h.id,a,()=>D.turn(p,'z',-(a+90)*Math.PI/180))}}
+  else if(h.type==='pull'){const on=e[h.n-1].pulled;set(h.id,on?1:0,()=>D.lift(p,on?.034:0))}
+  else if(h.type==='gear'){const up=S.gear==='UP';set(h.id,up?1:0,()=>D.slide(p,up?158:250))}
+  else if(h.type==='lamp'&&p.lamp){const on=!!m.lampOn(S,h);set(h.id,on?1:0,()=>p.g.children.forEach(o=>{o.material=Q4D.lampMat(new THREE.Color(h.col).getHex(),on);o.material.envMap=null}))}}
+ if(parts.BTLLOW){const h=m.H.find(x=>x.id==='BTLLOW'),on=!!m.lampOn(S,h);set('BTLLOW',on?1:0,()=>parts.BTLLOW.g.children.forEach(o=>{o.material=Q4D.lampMat(new THREE.Color(h.col).getHex(),on)}))}
+ if(sig!==pose.sig){pose.sig=sig;q.forEach(f=>f());dirty=true}
+ /* in the air there is no apron under the windows */
+ const gnd=!!S.gnd;if(out&&out.ground&&out.ground.visible!==gnd){if(!sky0)sky0=scene.background;out.ground.visible=gnd;scene.background=gnd?sky0:highSky();dirty=true}
+ /* the control wheels step aside when you look closely at the panels behind them */
+ const hide=cam.position.z>5.98&&cam.position.y<1.5;for(const c of deck.children)if(/^col/.test(c.name)&&c.visible===hide){c.visible=!hide;dirty=true}}
+/* ---------- panel pictures: artwork + lit legends ---------- */
+function hlSvg(k){if(!hl||hl.k!==k)return '';const p=Math.sin(hlT*6)*.5+.5,pad=8+p*7,{x,y,w,h}=hl.r;return `<rect x="${x-pad}" y="${y-pad}" width="${w+pad*2}" height="${h+pad*2}" rx="10" fill="none" stroke="#35d0ff" stroke-width="${6+p*4}" opacity="${.65+p*.35}"/>`}
+const busy={};const svgImg=async t=>{const url=URL.createObjectURL(new Blob([t],{type:'image/svg+xml'}));try{return await loadImg(url)}finally{URL.revokeObjectURL(url)}};
+async function paint(k,force){const p=panels[k];if(!p||!p.base||busy[k])return;const m=C2();if(!m||!S)return;const o=m.overlay(S,p.tab,true),x=hlSvg(k),sig=o+x;if(!force&&sig===p.sig)return;p.sig=sig;
+ const dy=k==='main'?m.MY:0;busy[k]=true;try{const im=await svgImg(`<svg xmlns="http://www.w3.org/2000/svg" width="${p.cv.width}" height="${p.cv.height}" viewBox="0 0 ${p.W} ${p.H}"><g transform="translate(0 ${-dy})">${o}</g>${x}</svg>`);const c=p.ctx;c.drawImage(p.base,0,0,p.cv.width,p.cv.height);c.drawImage(im,0,0,p.cv.width,p.cv.height);p.tex.needsUpdate=true;dirty=true}catch(e){p.sig=''}finally{busy[k]=false}}
+async function paintScreen(d){if(busy[d.key])return;const m=C2();if(!m||!S)return;const r=m.SCREENS.find(x=>x[0]===d.key);if(!r)return;const[,,,w,h,fn]=r,o=fn(S,w,h);if(o===d.sig)return;d.sig=o;busy[d.key]=true;
+ try{const im=await svgImg(`<svg xmlns="http://www.w3.org/2000/svg" width="${d.cv.width}" height="${d.cv.height}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${o}</svg>`);d.ctx.fillStyle='#050608';d.ctx.fillRect(0,0,d.cv.width,d.cv.height);d.ctx.drawImage(im,0,0,d.cv.width,d.cv.height);d.tex.needsUpdate=true;dirty=true}catch(e){d.sig=''}finally{busy[d.key]=false}}
+let texTimer=null,tick=0;const all=f=>{pose();Object.keys(panels).forEach(k=>paint(k,f))};
+function startTex(){if(texTimer)return;texTimer=setInterval(()=>{if(!built||!S||!vis())return;hlT+=.2;tick++;all();if(tick%2===0)disp.forEach(paintScreen)},220)}
 const vis=()=>host&&host.isConnected&&host.offsetParent!==null&&!document.hidden;
 /* ---------- render loop (on demand) ---------- */
 function loop(){raf=requestAnimationFrame(loop);if(!vis())return;if(anim){const t=Math.min(1,(performance.now()-anim.t0)/anim.ms),e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
-  cam.position.lerpVectors(anim.p0,anim.p1,e);const L=new THREE.Vector3().lerpVectors(anim.l0,anim.l1,e);cam.lookAt(L);look=L;if(t>=1){const r=anim.res;anim=null;r&&r()}dirty=true}
+  cam.position.lerpVectors(anim.p0,anim.p1,e);const L=new THREE.Vector3().lerpVectors(anim.l0,anim.l1,e);cam.lookAt(L);look=L;pose();if(t>=1){const r=anim.res;anim=null;r&&r()}dirty=true}
  if(dirty){dirty=false;R.render(scene,cam)}}
-let look=null;
 function fly(eye,target,ms=1000){return new Promise(res=>{const T=THREE;if(!look)look=new T.Vector3(...LOOK0);if(anim&&anim.res)anim.res();anim={t0:performance.now(),ms,p0:cam.position.clone(),p1:new T.Vector3(...eye),l0:look.clone(),l1:new T.Vector3(...target),res}})}
-/* world position of a panel-pixel point */
-function world(k,x,y){const p=panels[k];for(const m of p.meshes){const d=m.userData;const v=1-y/p.H;if(v<d.uv0-1e-6||v>d.uv1+1e-6)continue;const lx=(x/p.W-.5)*d.w,ly=((v-d.uv0)/(d.uv1-d.uv0)-.5)*d.h;const w=m.localToWorld(new THREE.Vector3(lx,ly,0));const n=new THREE.Vector3(0,0,1).applyQuaternion(m.quaternion);return {w,n}}return null}
+/* world position of a panel-picture point */
+function world(k,x,y){const q=Q4D.at(k,x,y);return{w:new THREE.Vector3(...q.p),n:new THREE.Vector3(...q.n)}}
 function hsPanel(h){const m=C2();if(h.tab==='ovh')return ['ovh',h.x,h.y];if(h.tab==='ped')return ['ped',h.x,h.y];if(h.tab==='deck')return h.y>=m.MY?['main',h.x,h.y-m.MY]:['glare',h.x,h.y];return null}
 const CTLMAP=[[/^PL[12]?:|^GA$/,'PLB'],[/^PL1:/,'PL1'],[/^PL2:/,'PL2'],[/^CL1?:|^CL:/,'CLB'],[/^CL2:/,'CL2'],[/^PULL1/,'PULL1'],[/^PULL2/,'PULL2'],[/^EXTG1/,'EXTG1'],[/^EXTG2/,'EXTG2'],[/^AUX1/,'AUX1'],[/^AUX2/,'AUX2'],[/^ALTF/,'FTHR1'],
  [/^BLEED/,'BLEED1'],[/^GEAR/,'GEARL'],[/^FLAPS/,'FLAPH'],[/^BRAKE/,'BRAKEH'],[/^AP:|^FG:AP/,'FG_AP'],[/^MW/,'WARN'],[/^FG:HDG/,'FG_HDG'],[/^FG:NAV/,'FG_NAV'],[/^FG:ALT/,'FG_ALT']];
@@ -3564,32 +3559,38 @@ function hotFor(c,s){const m=C2();if(!m||!c)return null;c=String(c).replace('#',
  if(c==='GA')id='PLB';const h=id&&m.H.find(x=>x.id===id);return h||null}
 async function focus(c,opts={}){if(!built||!auto&&!opts.force)return;const h=typeof c==='object'?c:hotFor(c,S);if(!h){if(opts.home)await fly(EYE0,LOOK0,900);return}
  const hp=hsPanel(h);if(!hp)return;const [k,x,y]=hp;let cx=x+h.w/2,cy=y+h.h/2;if(h.type==='lever'){cy=C2().startY(h)+60}
- const P0=world(k,cx,cy);if(!P0)return;const d=k==='ovh'?.62:k==='ped'?.55:.6;const eye=P0.w.clone().add(P0.n.clone().multiplyScalar(d));
- if(k==='ovh'){eye.y=Math.min(eye.y,1.32);eye.z=Math.max(eye.z,P0.w.z+.25)}if(k==='ped'){eye.y=Math.max(eye.y,1.15)}if(k==='glare'||k==='main'){eye.y=Math.min(eye.y,1.42);eye.z=Math.max(eye.z,-.38)}
- let r={x,y,w:h.w,h:h.h};if(h.type==='lever'&&(h.lev==='pl'||h.lev==='cl')){const sy=C2().startY(h);r=h.lev==='pl'?(h.n<0?{x:418,y:sy,w:306,h:126}:{x:h.n?578:418,y:sy,w:h.n?146:160,h:126}):(h.n<0?{x:816,y:sy,w:189,h:99}:{x:h.n?906:816,y:sy,w:h.n?99:90,h:99})}else if(h.type==='lever'){r={x:h.x,y:C2().startY(h),w:h.w,h:h.lev==='flap'?164:89}}
+ const P0=world(k,cx,cy);if(!P0)return;const d=k==='ovh'?.42:k==='ped'?.58:.58;const eye=P0.w.clone().add(P0.n.clone().multiplyScalar(d));
+ if(k==='ped'){eye.y=Math.max(eye.y,1.12);eye.z-=.10}if(k==='main')eye.y+=.10;if(k==='glare')eye.y+=.06;
+ let r={x,y,w:h.w,h:h.h};const part=parts[h.id];if(part&&h.type!=='lever'&&h.type!=='pull'&&h.type!=='gear')r={x:part.m.x-h.w/2,y:part.m.y-h.h/2,w:h.w,h:h.h};if(h.type==='lever'&&(h.lev==='pl'||h.lev==='cl')){const sy=C2().startY(h);r=h.lev==='pl'?(h.n<0?{x:418,y:sy,w:306,h:126}:{x:h.n?578:418,y:sy,w:h.n?146:160,h:126}):(h.n<0?{x:816,y:sy,w:189,h:99}:{x:h.n?906:816,y:sy,w:h.n?99:90,h:99})}else if(h.type==='lever'){r={x:h.x,y:C2().startY(h),w:h.w,h:h.lev==='flap'?164:89}}
  hl=opts.noHl?null:{k,r};hlT=0;await fly(eye.toArray(),P0.w.toArray(),opts.ms||950)}
 function clearHl(){hl=null}
 const home=(ms=900)=>fly(EYE0,LOOK0,ms);
 /* ---------- input: look around, tap controls, drag levers ---------- */
 let ptr=new Map(),drag=null,pinch=null,yaw=0,pitch=0;
 function ray(ev){const r=R.domElement.getBoundingClientRect();const v=new THREE.Vector2(((ev.clientX-r.left)/r.width)*2-1,-((ev.clientY-r.top)/r.height)*2+1);const rc=new THREE.Raycaster();rc.setFromCamera(v,cam);return rc}
-function pick(ev){const rc=ray(ev);const ms=[];Object.values(panels).forEach(p=>ms.push(...p.meshes));const hit=rc.intersectObjects(ms)[0];if(!hit)return null;const d=hit.object.userData,p=panels[d.key];
- const px=hit.uv.x*p.W,py=(1-hit.uv.y)*p.H;const m=C2();let tab=p.tab,ty=py+(d.key==='main'?m.MY:0);
- const inn=x=>x.tab===tab&&px>=x.x&&px<=x.x+x.w&&ty>=x.y&&ty<=x.y+x.h;const h=m.H.find(x=>(x.id==='PLB'||x.id==='CLB')&&inn(x))||m.H.find(inn);
- return {h,px,py:ty,key:d.key,point:hit.point}}
+function pick(ev){const hit=ray(ev).intersectObjects(pick3.filter(o=>o.userData.key||o.parent),false)[0];if(!hit)return null;const m=C2();
+ if(hit.object.userData.id){const id=hit.object.userData.id,h=m.H.find(x=>x.id===id),q=parts[id].m,key=Object.keys(panels).find(k=>Q4D.FR[k]===q.P);return{h,px:h.x+h.w/2,py:h.type==='lever'?padY(ev)??m.startY(h):h.y+h.h/2,key,point:hit.point}}
+ const key=hit.object.userData.key,p=panels[key],px=hit.uv.x*p.W,py=(1-hit.uv.y)*p.H,ty=py+(key==='main'?m.MY:0);
+ const inn=x=>x.tab===p.tab&&px>=x.x&&px<=x.x+x.w&&ty>=x.y&&ty<=x.y+x.h;let h=m.H.find(x=>(x.id==='PLB'||x.id==='CLB')&&inn(x))||m.H.find(inn);
+ /* the switch itself may stand a little beside its lettering, and leans toward you */
+ if(!h||h.type==='lever'){let b=30;for(const id in parts){const q=parts[id].m;if(Q4D.FR[key]!==q.P)continue;const d=Math.hypot(q.x-px,q.y-py);if(d<b){const c=m.H.find(x=>x.id===id);if(c&&c.type!=='lever'){b=d;h=c}}}}
+ if(h&&parts[h.id]&&h.type!=='lever'&&h.type!=='pull'&&h.type!=='gear'){const q=parts[h.id].m;return{h,px:h.x+h.w/2+(px-q.x),py:h.y+h.h/2+(py-q.y),key,point:hit.point}}
+ return{h,px,py:ty,key,point:hit.point}}
+/* where the finger is on the pedestal, also when a lever is in front of it */
+function padY(ev){const hit=ray(ev).intersectObject(pick3.find(o=>o.userData.key==='ped'),false)[0];return hit?(1-hit.uv.y)*CFG.ped.H:null}
 function bind(){const el=R.domElement;el.style.touchAction='none';
  el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===2){const [a,b]=[...ptr.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),fov:cam.fov};drag=null;return}
-  const pk=pick(e);if(pk&&pk.h&&pk.h.type==='lever'){const m=C2();drag={lev:pk.h,y0:pk.py,start:m.startY(pk.h),y:m.startY(pk.h),moved:false,x:e.clientX,cy:e.clientY};return}
+  const pk=pick(e);if(pk&&pk.h&&pk.h.type==='lever'){const m=C2();drag={lev:pk.h,y0:padY(e)??pk.py,start:m.startY(pk.h),y:m.startY(pk.h),moved:false,x:e.clientX,cy:e.clientY};return}
   drag={x:e.clientX,y:e.clientY,moved:false,pk,q0:cam.quaternion.clone()}});
  el.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,[e.clientX,e.clientY]);
   if(pinch&&ptr.size===2){const [a,b]=[...ptr.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);cam.fov=Math.max(18,Math.min(80,pinch.fov*pinch.d/d));cam.updateProjectionMatrix();dirty=true;return}
   if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-(drag.cy??drag.y);if(Math.abs(dx)+Math.abs(dy)>7)drag.moved=true;
-  if(drag.lev){const pk=pick(e);if(pk&&pk.key==='ped'){const m=C2();const lim=m.levLim(drag.lev);drag.y=Math.max(lim[0],Math.min(lim[1],drag.start+(pk.py-drag.y0)));m.setDrag(drag.lev,drag.y);paint('ped')}return}
+  if(drag.lev){const py=padY(e);if(py!=null){const m=C2();const lim=m.levLim(drag.lev);drag.y=Math.max(lim[0],Math.min(lim[1],drag.start+(py-drag.y0)));m.setDrag(drag.lev,drag.y);pose()}return}
   if(drag.moved&&!anim){const r=el.getBoundingClientRect();const k=cam.fov/r.height*Math.PI/180;const T=THREE;const q=drag.q0.clone();
    const eu=new T.Euler().setFromQuaternion(q,'YXZ');eu.y+=dx*k*1.1;eu.x=Math.max(-1.4,Math.min(1.4,eu.x+dy*k*1.1));cam.quaternion.setFromEuler(eu);look=cam.position.clone().add(new T.Vector3(0,0,-1).applyQuaternion(cam.quaternion));dirty=true}});
  const up=e=>{ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(!drag)return;const d=drag;drag=null;const m=C2();
-  if(d.lev){m.setDrag(null);if(d.moved){m.fire(d.lev,m.snap(d.lev,d.y))}else{const pk=pick(e);m.stepLever(d.lev,pk?pk.py:d.y0)}paint('ped',true);return}
-  if(!d.moved&&d.pk&&d.pk.h){m.S=S;m.cb=onCtl;m.tapLocal(d.pk.h,d.pk.px,d.pk.py,e.detail);['main','glare','ovh','ped'].forEach(k=>paint(k,true))}};
+  if(d.lev){m.setDrag(null);if(d.moved){m.fire(d.lev,m.snap(d.lev,d.y))}else{m.stepLever(d.lev,padY(e)??d.y0)}pose();paint('ped');return}
+  if(!d.moved&&d.pk&&d.pk.h){m.S=S;m.cb=onCtl;m.tapLocal(d.pk.h,d.pk.px,d.pk.py,e.detail);all()}};
  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',e=>{ptr.delete(e.pointerId);drag=null;pinch=null;C2().setDrag(null)});
  el.addEventListener('wheel',e=>{e.preventDefault();cam.fov=Math.max(18,Math.min(80,cam.fov*(e.deltaY>0?1.08:.93)));cam.updateProjectionMatrix();dirty=true},{passive:false});
  new ResizeObserver(size).observe(host)}
@@ -3598,16 +3599,16 @@ function size(){if(!R||!host)return;const w=host.clientWidth,h=host.clientHeight
 function ui(el){el.innerHTML=`<div class="c3-stage" id="c3stage"><div class="c3-load" id="c3load">Building the cockpit…</div></div>
  <div class="c3-bar"><div class="c3-views">${VIEWS.map((v,i)=>`<button data-c3v="${i}">${v[0]}</button>`).join('')}</div>
  <label class="c3-auto"><input type="checkbox" id="c3auto" ${auto?'checked':''}> Auto camera</label><button class="c3-z" data-c3z="in" aria-label="Zoom in">+</button><button class="c3-z" data-c3z="out" aria-label="Zoom out">−</button></div>`;
- el.addEventListener('click',e=>{const b=e.target.closest('[data-c3v]');if(b){const v=VIEWS[+b.dataset.c3v];hl=null;cam.fov=64;cam.updateProjectionMatrix();fly(v[1],v[2],800);return}
+ el.addEventListener('click',e=>{const b=e.target.closest('[data-c3v]');if(b){const v=VIEWS[+b.dataset.c3v],q=v[1]();hl=null;cam.fov=62;cam.updateProjectionMatrix();fly(q[0],q[1],800);return}
   const z=e.target.closest('[data-c3z]');if(z){cam.fov=Math.max(18,Math.min(80,cam.fov*(z.dataset.c3z==='in'?.8:1.25)));cam.updateProjectionMatrix();dirty=true}});
  el.querySelector('#c3auto').onchange=e=>{auto=e.target.checked;store.set('ck3auto',auto)}}
 let _sup=null;const supported=()=>{if(_sup!==null)return _sup;try{const c=document.createElement('canvas');const g=window.WebGLRenderingContext&&(c.getContext('webgl')||c.getContext('experimental-webgl'));_sup=!!g;try{g&&g.getExtension('WEBGL_lose_context')&&g.getExtension('WEBGL_lose_context').loseContext()}catch(e){}return _sup}catch(e){return _sup=false}};
 async function mount(el,state,cb){S=state;onCtl=cb;const m=C2();if(m){m.S=state;m.cb=cb}
  if(host!==el||!el.querySelector('#c3stage')){host=el;ui(el)}
  if(!built){try{await build()}catch(e){const l=$('#c3load');if(l)l.textContent='3D is not available on this device. Use the 2D panels.';return false}}
- const st=$('#c3stage');if(st&&R.domElement.parentNode!==st){R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();window.__c3lost=(window.__c3lost||0)+1});R.domElement.addEventListener('webglcontextrestored',()=>{['main','glare','ovh','ped'].forEach(k=>paint(k,true));dirty=true});st.appendChild(R.domElement);$('#c3load')&&$('#c3load').remove();if(!bind.done){bind();bind.done=1}size();['main','glare','ovh','ped'].forEach(k=>paint(k,true))}
+ const st=$('#c3stage');if(st&&R.domElement.parentNode!==st){R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();window.__c3lost=(window.__c3lost||0)+1});R.domElement.addEventListener('webglcontextrestored',()=>{all(true);disp.forEach(d=>{d.sig=''});dirty=true});st.appendChild(R.domElement);$('#c3load')&&$('#c3load').remove();if(!bind.done){bind();bind.done=1}size();all(true);disp.forEach(paintScreen)}
  if(!raf)loop();startTex();return true}
-Q.ck3={_d:()=>({R,scene,cam,panels}),_screen(id,fy=.5){const h=C2().H.find(x=>x.id===id);const hp=hsPanel(h);const P0=world(hp[0],hp[1]+h.w/2,hp[2]+h.h*fy);if(!P0)return null;const v=P0.w.clone().project(cam);const r=R.domElement.getBoundingClientRect();return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},view(i){const v=VIEWS[i];cam.position.set(...v[1]);look=new THREE.Vector3(...v[2]);cam.lookAt(look);dirty=true},mount,focus,home,clearHl,supported,setState(s){S=s;const m=C2();if(m)m.S=s},get auto(){return auto},get ready(){return built},hotFor};
+Q.ck3={_d:()=>({R,scene,cam,panels,parts,disp,deck}),_screen(id,fy=.5){const h=C2().H.find(x=>x.id===id);const hp=hsPanel(h);if(parts[id]&&h.type!=='lever'){hp[1]=parts[id].m.x-h.w/2;hp[2]=parts[id].m.y-h.h*fy}const P0=world(hp[0],hp[1]+h.w/2,hp[2]+h.h*fy);if(!P0)return null;const v=P0.w.clone().project(cam);const r=R.domElement.getBoundingClientRect();return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},view(i){const q=VIEWS[i][1]();cam.position.set(...q[0]);look=new THREE.Vector3(...q[1]);cam.lookAt(look);pose();dirty=true},mount,focus,home,clearHl,supported,setState(s){S=s;const m=C2();if(m)m.S=s},get auto(){return auto},get ready(){return built},hotFor};
 }
 
 {
@@ -4243,7 +4244,7 @@ async function boot(){if(booted)return;booted=true;const st=$('#acmsg');
  clock=new THREE.Clock();new ResizeObserver(size).observe(cv.parentElement);size();
  st.hidden=true;setMode(mode,true);loop()}
 let inside=null;function loadInside(){return inside||(inside=new Promise(async done=>{const st=$('#acmsg');st.textContent='Loading flight deck and cabin…';st.hidden=false;
- try{await need('vendor-real-deck3d.js');const u=window.Q4EMB&&Q4EMB.bin?Q4EMB.bin('vendor-real-deck.bin','application/octet-stream'):'vendor-real-deck.bin';
+ try{await need('vendor-real-deck3d.js');const u=window.Q4EMB&&Q4EMB.bin?Q4EMB.bin(Q4D.LIGHT,'application/octet-stream'):Q4D.LIGHT;
   const L=await new Promise(r=>{const l=new THREE.FileLoader();l.setResponseType('arraybuffer');let n=0;const go=()=>l.load(u+(n&&!window.Q4EMB?'?t='+n:''),b=>r(new Uint8Array(b)),undefined,()=>{if(++n>4)r(null);else setTimeout(go,900*n)});go()});
   st.textContent='Building flight deck and cabin…';await new Promise(r=>setTimeout(r,40));
   const g=await new Promise(r=>{let d=0;const ok=()=>{if(!d&&m){d=1;r(m)}};const m=Q4D.build(L,()=>setTimeout(ok,0));setTimeout(ok,9000)});Q4D.env(Q.acE.room);model=g;scene.add(model);lighting(mode);st.hidden=true;done()}
@@ -4254,9 +4255,9 @@ function preset(name){const v=VIEWS[mode][name];if(!v)return;if(mode==='ext'){co
  $$('#acpre .chip').forEach(b=>b.classList.toggle('on',b.dataset.pre===name))}
 /* from inside, only the parts of the aircraft that you really see through the windows are drawn */
 const OUT=/^r_(wing|spoil|nac|boot|burnt|chin|tyre|hub|strut)$/;
-function lighting(m){if(!R)return;const ext=m==='ext';real.visible=true;real.children.forEach(o=>{o.visible=ext||!o.name||OUT.test(o.name)});if(model){model.visible=!ext;model.children.forEach(o=>{o.visible=(o.name==='deck')===(m==='fd')})}
+function lighting(m){if(!R||!Q.acL)return;const ext=m==='ext';real.visible=true;real.children.forEach(o=>{o.visible=ext||!o.name||OUT.test(o.name)});if(model){model.visible=!ext;model.children.forEach(o=>{o.visible=(o.name==='deck')===(m==='fd')})}
  scene.environment=Q.acE.day;R.toneMappingExposure=ext?.9:1;Q.acL.sun.intensity=2.05;Q.acL.hemi.intensity=0;Q.acA.ground.position.y=Q4R.GY;cam.near=ext?.3:.03;cam.updateProjectionMatrix();R.shadowMap.needsUpdate=true}
-function setMode(m,first){mode=m;if(!R)return;if(m!=='ext')loadInside();lighting(m);store.set('acmode',m);$$('[data-acm]').forEach(b=>b.classList.toggle('on',b.dataset.acm===m));closeCard();
+function setMode(m,first){mode=m;if(!R||!Q.acL){$$('[data-acm]').forEach(b=>b.classList.toggle('on',b.dataset.acm===m));return}if(m!=='ext')loadInside();lighting(m);store.set('acmode',m);$$('[data-acm]').forEach(b=>b.classList.toggle('on',b.dataset.acm===m));closeCard();
  ctl.enabled=m==='ext';if(m==='ext'){cam.fov=40;cam.updateProjectionMatrix();ctl.minDistance=2.2}
  const P=Object.keys(VIEWS[m]);$('#acpre').innerHTML=P.map(n=>`<button class="chip" data-pre="${n}">${n==='home'?'Whole aircraft':n}</button>`).join('');
  preset(m==='ext'?'home':P[0]);renderLabels()}
