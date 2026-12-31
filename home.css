@@ -43,3 +43,12 @@
 .spots button{flex:none;min-height:46px;padding:0 20px;border:0;border-radius:24px;background:none;color:#fff;font:600 16px Text,sans-serif;cursor:pointer;transition:background .2s}.spots button:hover{background:rgba(190,215,255,.18)}.spots button[aria-pressed=true]{background:#fff;color:var(--ink)}
 @media(max-width:760px){.look{height:74svh}.spots{justify-content:flex-start}.spots button{padding:0 16px;font-size:15px}}
 .seat{scroll-margin-top:calc(90px - var(--gap))}@media(max-width:420px){.spots button{padding:0 13px}}
+.look:not(.on) .spots{visibility:hidden}
+
+/* night apron: one picture for each light, added on top of the dark one */
+.lit{padding-top:var(--gap)}.home .lit .wrap{display:grid;gap:20px 60px;align-items:end;margin-bottom:clamp(28px,4vw,56px)}@media(min-width:900px){.lit .wrap{grid-template-columns:1.3fr 1fr}.lit .lead{justify-self:end}}
+.lamps{position:relative;overflow:hidden;isolation:isolate;aspect-ratio:16/9;border-radius:clamp(22px,3vw,46px);background:#050a18}.lamps img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:32% 50%}.lamps .ly{mix-blend-mode:screen;mix-blend-mode:plus-lighter;opacity:0;transition:opacity .22s}.lamps .ly.on{opacity:1}
+.lamps .l-white.on{animation:q4fl 1.15s steps(1) infinite}.lamps .l-red.on{animation:q4be 1.2s ease-in-out infinite}@keyframes q4fl{0%{opacity:1}5%{opacity:0}12%{opacity:1}16%{opacity:0}100%{opacity:0}}@keyframes q4be{0%{opacity:0}14%{opacity:1}30%{opacity:0}100%{opacity:0}}
+.sw{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}.sw button{min-height:50px;padding:0 22px 0 18px;display:flex;align-items:center;gap:12px;border:0;border-radius:26px;background:#dde5ee;color:var(--ink);font:600 16px Text,sans-serif;cursor:pointer;transition:background .2s,color .2s}.sw button:before{content:"";width:12px;height:12px;border-radius:50%;background:#8d9bb0;transition:background .2s,box-shadow .2s}.sw button[aria-pressed=true]{background:var(--ink);color:#fff}.sw button[aria-pressed=true]:before{background:#ffe08a;box-shadow:0 0 12px 3px rgba(255,214,110,.75)}
+@media(max-width:760px){.lamps{aspect-ratio:4/3}.lamps img{object-position:55% 50%}.sw{justify-content:flex-start;padding:0 6px}.sw button{font-size:15px;padding:0 16px 0 14px}}
+@media(prefers-reduced-motion:reduce){.lamps .l-white.on,.lamps .l-red.on{animation:none}}

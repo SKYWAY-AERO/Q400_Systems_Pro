@@ -20,7 +20,7 @@ const go=()=>{clearInterval(t);t=setInterval(step,15000);step()};go();addEventLi
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&g&&Date.now()-chk>120000){chk=Date.now();g.update().catch(()=>{})}});
 N.addEventListener('message',e=>{if(e.data!=='q4saved')return;clearInterval(t);let old;try{old=localStorage.q4saved;localStorage.q4saved=1}catch(x){old=1}if(!old&&!seen++&&window.Q4&&Q4.toast)Q4.toast('Everything is saved on this device. The app also opens without internet.')});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}})</script>
-<script>window.Q4_VERSION='3.9.4';window.Q4_KEYID='93129691872a9c67'</script><script src="pictures.js"></script><script src="pack.js"></script><script src="firebase-config.js"></script><script src="icons.js"></script><script src="look.js"></script><script src="auth.js"></script>
+<script>window.Q4_VERSION='3.9.5';window.Q4_KEYID='93129691872a9c67'</script><script src="pictures.js"></script><script src="pack.js"></script><script src="firebase-config.js"></script><script src="icons.js"></script><script src="look.js"></script><script src="auth.js"></script>
 <style>
 /* VOICE   work tool for line pilots – calm, exact, night-flight-deck
    IDEA    the Q400 glass cockpit: black glass, EFIS cyan/green/amber/magenta, B612 lettering made for cockpit screens
@@ -529,6 +529,18 @@ html[data-mode=day] .bezel{filter:invert(1) hue-rotate(180deg)}
 #acpre .chip{background:#0b1117d9;color:#e8eef3;border-color:#ffffff40}
 #acpre .chip.on{border-color:var(--cyan);color:var(--cyan)}
 #accard{position:absolute;right:10px;top:10px;width:min(380px,calc(100% - 20px));max-height:calc(100% - 70px);overflow:auto;padding:12px 14px;border-radius:14px;background:#0b1117f0;border:1px solid var(--line2);color:var(--ink)}
+#aclt[hidden]{display:none}.acstage.lt{height:min(620px,max(320px,calc(var(--vvh,100vh) - 458px)))}#accard{z-index:3}#accard p.tx2{margin:8px 0;font-size:14.5px;line-height:1.5}
+#aclt{margin-top:10px;display:grid;gap:12px}.ltbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}.ltseg{display:flex;flex-wrap:wrap;gap:6px}
+.ltpan{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}.ltbox{border:1px solid var(--line2);border-radius:14px;background:var(--panel);padding:10px 12px 12px}.ltbox h3{margin:0 0 8px;font-size:14px;color:var(--dim);font-weight:600}
+.ltsw{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.ltsw button{position:relative;min-height:88px;padding:8px 6px 9px;border-radius:11px;border:1px solid var(--line2);background:var(--glass);color:var(--ink);font-size:13px;font-weight:600;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px}
+.ltsw button i{display:block;width:20px;height:36px;border-radius:10px;background:#0b1117;box-shadow:inset 0 0 0 1px #ffffff2e;position:relative}.ltsw button i:after{content:"";position:absolute;left:3px;top:19px;width:14px;height:14px;border-radius:50%;background:#aeb9c3;transition:top .15s,background .15s,box-shadow .15s}
+.ltsw button[aria-pressed=true]{border-color:var(--lc);background:color-mix(in srgb,var(--lc) 16%,var(--glass))}.ltsw button[aria-pressed=true] i:after{top:3px;background:var(--lc);box-shadow:0 0 12px var(--lc)}.ltsw button small{font-weight:500;font-size:12px;color:var(--dim)}.ltsw button.cur{outline:2px solid var(--cyan);outline-offset:2px}
+.lt3{grid-column:span 2;border:1px solid var(--line2);border-radius:11px;background:var(--glass);padding:8px;display:flex;flex-direction:column;gap:7px;justify-content:space-between;align-items:center;font-size:13px;font-weight:600}.lt3 div{display:flex;width:100%;gap:5px}.lt3 .lt3b{display:flex;align-items:center;justify-content:center;flex:1;min-height:46px;min-width:0;padding:0 4px;border-radius:9px;border:1px solid var(--line2);background:var(--glass);color:var(--ink);font-weight:600;font-size:12.5px}.lt3 .lt3b.on{border-color:var(--lc);background:color-mix(in srgb,var(--lc) 24%,var(--glass))}
+.ltinfo{border:1px solid var(--line2);border-radius:14px;background:var(--panel);padding:12px 14px}.ltinfo h3{margin:0 0 6px;font-size:18px}.ltinfo dl{margin:0 0 10px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14.5px;line-height:1.45}.ltinfo dt{color:var(--dim)}.ltinfo dd{margin:0}@media(min-width:1000px){.ltpan{grid-template-columns:3fr 5fr 3fr}.ltsw{grid-template-columns:repeat(3,1fr)}.ltbox:nth-child(2) .ltsw{grid-template-columns:repeat(5,1fr)}}
+.acl[data-h^=lt_] .dot{background:none;border:1.5px solid #ffffffa8;box-shadow:none;animation:none}
+@media(max-width:600px){#acpre{flex-wrap:nowrap;overflow-x:auto;right:10px;scrollbar-width:none}#acpre .chip{flex:none}.acstage.lt{position:sticky;top:4px;z-index:4}}
+@media(max-width:560px){.ltinfo dl{grid-template-columns:1fr;gap:2px}.ltinfo dd{margin-bottom:7px}.acstage.lt{height:40vh;min-height:280px}}
+.ltq{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:8px 0}.ltq .btn.ok{border-color:#3ddc84;background:#3ddc8433}.ltq .btn.no{border-color:#ff6b5b;background:#ff6b5b2e}
 .acnote{font-size:11.5px;color:var(--dim);margin:8px 2px 0}
 .achint{position:absolute;right:10px;top:10px;font-size:11.5px;color:#e8eef3;background:#0b1117b0;padding:4px 8px;border-radius:8px;pointer-events:none}
 @media (max-width:600px){.acstage{height:calc(var(--vvh,100vh) - 250px)}#accard{top:auto;bottom:56px;right:10px}.achint{display:none}}
@@ -1047,10 +1059,11 @@ html:not(.novaOn):not(.q4lock) body:has(#rd:not([hidden])) #nvFab{display:block}
 <section class="view" id="v-aircraft"><div class="wrap">
  <div class="achead"><h1>Aircraft 3D</h1>
   <div class="acbar"><button class="chip on" data-acm="ext">Exterior</button><button class="chip" data-acm="fd">Flight deck</button><button class="chip" data-acm="cab">Cabin</button>
-  <button class="chip" id="acspin">Props idle</button><button class="chip on" id="aclabs">Labels</button></div></div>
+  <button class="chip" id="acltb" aria-expanded="false">Lights</button><button class="chip" id="acspin">Props idle</button><button class="chip on" id="aclabs">Labels</button></div></div>
  <div class="acstage"><canvas id="accv" aria-label="3D model of the Dash 8 Q400"></canvas><div id="aclab"></div><div id="acpre"></div><div id="accard" hidden></div>
   <div id="acmsg">Loading aircraft model…</div><div class="achint">Drag to look around · pinch or scroll to zoom · tap a dot</div></div>
- <p class="acnote">Exterior drawn in detail for this app from the AOM and photos of the real aircraft, in SKYWAY AERO colours. Flight deck and cabin built part by part from photos of real Q400s; panel lettering from the FlightSafety Q400 NextGen training poster. The displays show an example on the ground. Shapes are representative – the AOM figures remain the reference.</p>
+ <div id="aclt" hidden></div>
+ <p class="acnote">Exterior drawn in detail for this app from the AOM and photos of the real aircraft, in SKYWAY AERO colours. Flight deck and cabin built part by part from photos of real Q400s; panel lettering from the FlightSafety Q400 NextGen training poster. The displays show an example on the ground. Landing gear drawn from photos and the AOM figure. Beam widths, brightness and flash rate are examples. Shapes are representative – the AOM figures remain the reference.</p>
 </div></section>
 <section class="view" id="v-fdx"><div class="wrap" id="fdxv">
  <div class="fdxtop"><h1>Flight-deck explorer</h1>
@@ -1290,7 +1303,7 @@ function slab(c,mat){/* c: 8 corners [x,y,z]: bottom 4 then top 4 */const g=new 
 function wingSlab(xr1,xr2,zr,yr,xt1,xt2,zt,yt,th,tt){/* root LE/TE, tip LE/TE */return [[xr1,yr-th/2,zr],[xr2,yr-th/4,zr],[xt2,yt-tt/4,zt],[xt1,yt-tt/2,zt],[xr1,yr+th/2,zr],[xr2,yr+th/4,zr],[xt2,yt+tt/4,zt],[xt1,yt+tt/2,zt]]}
 let skinG,spins=[];
 function buildAircraft(){ac=Q4R.xray();scene.add(ac);props=ac.userData.props;const gm=ac.children.find(o=>o.geometry===Q4R.geos().strut).material;ac.children.forEach(o=>{if(['strut','tyre','hub'].some(k=>o.geometry===Q4R.geos()[k]))o.visible=false});
- const mk=(w,s,py,pz)=>{const g=new THREE.Group(),o=Q4R.gears(w);g.position.set(0,py,pz);for(const k in o){if(!o[k].length)continue;const m=new THREE.Mesh(Q4R.merge(o[k]),Q4R.SM()[{boot:'black',sheet:'sheet',grey:'alu',lens:'glass'}[k]||k]||gm);m.geometry.translate(0,-py,-pz);if(k==='sheet')m.userData.door=1;g.add(m)}g.userData.s=s;scene.add(g);gear.push(g)};mk('m',1,1.0,-6.8);mk('n',-1,-.38,7.24)}
+ const mk=(w,s,py,pz)=>{const g=new THREE.Group(),o=Q4R.gears(w);g.position.set(0,py,pz);for(const k in o){if(!o[k].length)continue;const m=new THREE.Mesh(Q4R.merge(o[k]),Q4R.SM()[{boot:'black',sheet:'sheet',grey:'alu',lens:'glass'}[k]||k]||gm);m.geometry.translate(0,-py,-pz);if(k==='sheet')m.userData.door=1;g.add(m)}g.userData.s=s;scene.add(g);gear.push(g)};mk('m',1,.98,-5.78);mk('n',-1,-.38,7.24)}
 function setX(on){xray=on;if(!skinG){skinG=Q4R.exterior();skinG.userData.props.forEach(p=>skinG.remove(p));skinG.children.filter(o=>/^r_(strut|tyre|hub|chrome|sheet)$/.test(o.name)).forEach(o=>o.visible=false);scene.add(skinG)}skinG.visible=!on;ac.visible=on;if(overlay)overlay.visible=on}
 function clearOverlay(){if(overlay){scene.remove(overlay);overlay.traverse(o=>{o.geometry&&o.geometry.dispose()})}flows=[];labels=[];spins=[];$('#lbl3d').innerHTML=''}
 const SAME={start:'eng',af:'fc'};
@@ -1300,7 +1313,7 @@ function build(s){clearOverlay();if(!scene)return;overlay=new THREE.Group();scen
  labels=d.comps.filter(c=>c.pos&&c.pos[0]).slice(0,9).map(c=>{const el=document.createElement('div');el.textContent=c.name;$('#lbl3d').appendChild(el);return{el,v:V(...c.pos[0])}})}
 function loop(){if(!running)return;requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);controls.update();props.forEach(p=>p.rotation.z+=dt*(cur&&cur.id==='eng'?3:.5));for(const[m,w]of spins)m.rotation.z+=w*dt*.55;
  for(const f of flows){if(flowOn)f.tx.offset.x-=dt*1.5*f.k;if(f.m.emissiveMap)f.m.emissiveIntensity=flowOn?1.1:.12}
- gearT+=((gearDown?1:0)-gearT)*Math.min(1,dt*2.2);gear.forEach(g=>{g.rotation.x=g.userData.s*(1-gearT)*Math.PI*.49;g.children.forEach(m=>{if(m.userData.door)m.visible=gearT>.97})});
+ gearT+=((gearDown?1:0)-gearT)*Math.min(1,dt*2.2);gear.forEach(g=>{g.rotation.x=g.userData.s*(1-gearT)*Math.PI*(g.userData.s>0?.445:.49);g.children.forEach(m=>{if(m.userData.door)m.visible=gearT>.97})});Q4R.BAY.value=gearT>.03?1:0;
  renderer.render(scene,camera);
  const w=renderer.domElement.clientWidth,h=renderer.domElement.clientHeight,used=[];for(const l of labels){const p=l.v.clone().project(camera),x=(p.x+1)/2*w,y=(1-p.y)/2*h;let vis=xray&&p.z<1&&Math.abs(p.x)<.95&&Math.abs(p.y)<.95;const bw=l.w||(l.w=l.el.offsetWidth||0);if(vis&&used.some(u=>Math.abs(u[1]-y)<24&&Math.abs(u[0]-x)<(u[2]+bw)/2+6))vis=false;if(vis)used.push([x,y,bw]);l.el.style.display='';l.el.style.visibility=vis?'':'hidden';l.el.style.left=x+'px';l.el.style.top=y+'px'}}
 /* ---------- panel ---------- */
@@ -1655,7 +1668,7 @@ greet();
 <script>
 {
 const Q=window.Q4,{$,$$,esc,store}=Q,root=document.documentElement;
-const VER='3.9.4';
+const VER='3.9.5';
 const ver=()=>'v'+VER;
 
 /* ---------- display modes and text size ---------- */
@@ -4216,7 +4229,16 @@ const HOT={
   {id:'elv',l:'Elevators · T-tail',p:[2.6,6.50,-23.1],sys:'fc',q:'elevator'},
   {id:'rud',l:'Rudder',p:[.12,4.4,-22.1],sys:'fc',q:'rudder'},
   {id:'apu',l:'Tail cone (APU, if fitted)',p:[0,1.66,-22.2],sys:'apu',q:'APU'},
-  {id:'cab',l:'Passenger cabin',p:[1.42,1.05,-1.2],go:'cab'}],
+  {id:'cab',l:'Passenger cabin',p:[1.42,1.05,-1.2],go:'cab'},
+  {id:'gy',v:1,l:"Yoke",p:[4.86, 0.62, -6.86],d:"The yoke hangs in the aft part of the wheel well and holds the top of the shock strut. It carries the side loads into the nacelle.",pdf:1782,sys:'gear',q:'main landing gear'},
+  {id:'gs',v:1,l:"Shock strut",p:[4.7, -0.28, -6.8],d:"The outer cylinder holds oil and gas and takes the landing load. The angular covers above it are the fairings in the AOM figure.",pdf:1782,sys:'gear',q:'main landing gear'},
+  {id:'gp',v:1,l:"Piston",p:[4.67, -1.0, -6.76],d:"The bright piston slides into the outer cylinder when the wheels touch the ground. The axle is at its lower end.",pdf:1782,sys:'gear',q:'main landing gear'},
+  {id:'gt',v:1,l:"Torque links",p:[4.62, -0.945, -7.135],d:"Two links behind the strut. They let the piston move up and down but stop it from turning.",pdf:1782,sys:'gear',q:'main landing gear'},
+  {id:'gd',v:1,l:"Drag strut",p:[4.67, 0.02, -6.24],d:"The long tube in front takes the forward and aft loads. Its upper end is the hinge about which the gear swings when it retracts aft. Brake and wiring lines are clamped along it.",pdf:1782,sys:'gear',q:'main landing gear'},
+  {id:'gb',v:1,l:"Stabilizer brace",p:[4.8, 1.16, -6.3],d:"A folding brace inside the bay. When it is straight and over centre it locks the gear down. The main gear ground lock pin goes into this brace.",pdf:1782,sys:'gear',q:'main landing gear'},
+  {id:'ga',v:1,l:"Retraction actuator",p:[4.62, 0.72, -6.84],d:"The main actuator, between the yoke and the shock strut. No. 2 hydraulic system pressure extends and retracts the gear.",pdf:1782,sys:'gear',q:'main landing gear'},
+  {id:'gw',v:1,l:"Wheels and brakes",p:[4.98, -1.19, -6.8],d:"Two wheels on each main gear, with multiple disc brakes and anti-skid.",pdf:1782,sys:'gear',q:'main landing gear'},
+  {id:'gf',v:1,l:"Forward doors",p:[5.08, 0.7, -6.05],d:"Hinged to the nacelle and moved by the gear itself. They stay open while the gear is down. The aft doors are hydraulic and close again when the gear is down.",pdf:1782,sys:'gear',q:'main landing gear'}],
  fd:[
   {id:'ovh',l:'Overhead panel',p:[0,1.80,6.02],fdx:'ovh'},
   {id:'gls',l:'Glareshield',p:[0,1.17,6.72],fdx:'gls'},
@@ -4226,7 +4248,7 @@ const HOT={
   {id:'lsc',l:'Captain side console',p:[1.0,.66,6.32],fdx:'lsc'},
   {id:'rsc',l:'F/O side console',p:[-1.0,.66,6.32],fdx:'rsc'}]};
 const VIEWS={
- ext:{home:{p:[19,4.6,20],t:[0,1.5,-4.5]},Nose:{p:[6.4,2.7,13.4],t:[0.2,.75,6.2]},Propeller:{p:[10.5,2.9,3.2],t:[4.5,1.7,-3.6]},'Landing gear':{p:[9.6,.2,-2.6],t:[4.55,-.3,-6.6]},Wing:{p:[17,7,-15],t:[7,2.4,-6]},Tail:{p:[9,6.2,-32],t:[0,3.9,-20]},'From above':{p:[3,33,2],t:[0,2,-7]}},
+ ext:{home:{p:[19,4.6,20],t:[0,1.5,-4.5]},Nose:{p:[6.4,2.7,13.4],t:[0.2,.75,6.2]},Propeller:{p:[10.5,2.9,3.2],t:[4.5,1.7,-3.6]},'Landing gear':{p:[8.3,.35,-3.6],t:[4.60,-.22,-6.50]},'Gear bay':{p:[6.3,-.88,-9.1],t:[4.60,.52,-6.25]},Wing:{p:[17,7,-15],t:[7,2.4,-6]},Tail:{p:[9,6.2,-32],t:[0,3.9,-20]},'From above':{p:[3,33,2],t:[0,2,-7]}},
  fd:{Captain:{p:[.53,1.36,5.92],yaw:-4,pitch:-17},'First officer':{p:[-.53,1.36,5.92],yaw:4,pitch:-17},'Whole flight deck':{p:[0,1.50,4.98],yaw:0,pitch:-13},Overhead:{p:[0,1.34,5.78],yaw:0,pitch:58},Pedestal:{p:[0,1.35,5.95],yaw:0,pitch:-60},'Captain side':{p:[.50,1.36,5.95],yaw:58,pitch:-24},'Crew seats':{p:[0,1.52,6.45],yaw:180,pitch:-20}},
  cab:{'Forward':{p:[0,1.46,2.95],yaw:180,pitch:-7},'Mid cabin':{p:[0,1.46,-5],yaw:180,pitch:-7},'Window seat':{p:[.90,1.22,-3.60],yaw:52,pitch:-8},'Aft, looking forward':{p:[0,1.46,-13.4],yaw:0,pitch:-7},'Front galley':{p:[0,1.46,1.9],yaw:-14,pitch:-6}}};
 let real=null,R,scene,cam,ctl,model,props=[],clock,mode='ext',raf=0,spin=store.get('acspin',1),labels=store.get('aclab',true),look={yaw:0,pitch:0},fov=60,booted=false,frame=0,sel=null;
@@ -4242,7 +4264,7 @@ async function boot(){if(booted)return;booted=true;const st=$('#acmsg');
  await new Promise(r=>{let d=0;const f=()=>{if(!d){d=1;r()}};Q.acA=Q4R.apron(scene,R,f);setTimeout(f,6000)});Q.acE.day=scene.environment;Q.acL={sun:Q.acA.sun,hemi:new THREE.HemisphereLight(0xdfeeff,0x5b5348,0)};scene.add(Q.acL.hemi);
  cam=new THREE.PerspectiveCamera(40,1,.3,600);ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.minDistance=2.2;ctl.maxDistance=62;ctl.maxPolarAngle=Math.PI*.51;ctl.target.set(0,1.6,-6);
  clock=new THREE.Clock();new ResizeObserver(size).observe(cv.parentElement);size();
- st.hidden=true;setMode(mode,true);loop()}
+ lights.make();st.hidden=true;setMode(mode,true);loop()}
 let inside=null;function loadInside(){return inside||(inside=new Promise(async done=>{const st=$('#acmsg');st.textContent='Loading flight deck and cabin…';st.hidden=false;
  try{await need('vendor-real-deck3d.js');const u=window.Q4EMB&&Q4EMB.bin?Q4EMB.bin(Q4D.LIGHT,'application/octet-stream'):Q4D.LIGHT;
   const L=await new Promise(r=>{const l=new THREE.FileLoader();l.setResponseType('arraybuffer');let n=0;const go=()=>l.load(u+(n&&!window.Q4EMB?'?t='+n:''),b=>r(new Uint8Array(b)),undefined,()=>{if(++n>4)r(null);else setTimeout(go,900*n)});go()});
@@ -4251,20 +4273,21 @@ let inside=null;function loadInside(){return inside||(inside=new Promise(async d
  catch(e){inside=null;st.textContent='The flight deck could not load. Check the internet and open it again.';done()}}))}
 function size(){if(!R)return;const el=$('#accv').parentElement;const w=el.clientWidth,h=el.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 function applyLook(){const y=look.yaw*Math.PI/180,p=look.pitch*Math.PI/180;const d=new THREE.Vector3(Math.sin(y)*Math.cos(p),Math.sin(p),Math.cos(y)*Math.cos(p));cam.lookAt(cam.position.clone().add(d))}
-function preset(name){const v=VIEWS[mode][name];if(!v)return;if(mode==='ext'){const tall=cam.aspect<1.02&&name==='home',v=tall?{p:[11.5,3.9,19.5],t:[.6,1.0,-1.5]}:VIEWS.ext[name],k=tall?1.12:cam.aspect<.75?1.9:cam.aspect<1.1?1.45:1,e=v.t.map((t,i)=>t+(v.p[i]-t)*(name==='home'||name==='From above'||name==='Wing'?k:1+(k-1)*.75));e[1]=Math.max(e[1],-.9);cam.position.set(...e);ctl.target.set(...v.t);ctl.update()}else cam.position.set(...v.p);if(mode==='ext'){}else{look.yaw=v.yaw;look.pitch=v.pitch;cam.fov=fov=cam.aspect<.8?76:mode==='fd'?62:66;cam.updateProjectionMatrix();applyLook()}
+let nowPre='home';const GEARV=/^(Landing gear|Gear bay)$/,HOTS=()=>mode!=='ext'?HOT[mode]||[]:GEARV.test(nowPre)?HOT.ext.filter(h=>h.v):lights.names()||HOT.ext.filter(h=>!h.v);
+function preset(name){const v=VIEWS[mode][name];if(!v)return;const ga=GEARV.test(nowPre);nowPre=name;if(mode==='ext'&&ga!==GEARV.test(name)){closeCard();renderLabels()}if(mode==='ext'){const tall=cam.aspect<1.02&&name==='home',v=tall?{p:[11.5,3.9,19.5],t:[.6,1.0,-1.5]}:VIEWS.ext[name],k=tall?1.12:cam.aspect<.75?1.9:cam.aspect<1.1?1.45:1,e=v.t.map((t,i)=>t+(v.p[i]-t)*(name==='home'||name==='From above'||name==='Wing'?k:1+(k-1)*.75));e[1]=Math.max(e[1],-.9);cam.position.set(...e);ctl.target.set(...v.t);ctl.update()}else cam.position.set(...v.p);if(mode==='ext'){}else{look.yaw=v.yaw;look.pitch=v.pitch;cam.fov=fov=cam.aspect<.8?76:mode==='fd'?62:66;cam.updateProjectionMatrix();applyLook()}
  $$('#acpre .chip').forEach(b=>b.classList.toggle('on',b.dataset.pre===name))}
 /* from inside, only the parts of the aircraft that you really see through the windows are drawn */
 const OUT=/^r_(wing|spoil|nac|boot|burnt|chin|tyre|hub|strut)$/;
 function lighting(m){if(!R||!Q.acL)return;const ext=m==='ext';real.visible=true;real.children.forEach(o=>{o.visible=ext||!o.name||OUT.test(o.name)});if(model){model.visible=!ext;model.children.forEach(o=>{o.visible=(o.name==='deck')===(m==='fd')})}
- scene.environment=Q.acE.day;R.toneMappingExposure=ext?.9:1;Q.acL.sun.intensity=2.05;Q.acL.hemi.intensity=0;Q.acA.ground.position.y=Q4R.GY;cam.near=ext?.3:.03;cam.updateProjectionMatrix();R.shadowMap.needsUpdate=true}
+ scene.environment=Q.acE.day;R.toneMappingExposure=ext?.9:1;Q.acL.sun.intensity=2.05;Q.acL.hemi.intensity=0;Q.acA.ground.position.y=Q4R.GY;cam.near=ext?.3:.03;cam.updateProjectionMatrix();R.shadowMap.needsUpdate=true;lights.mode(ext)}
 function setMode(m,first){mode=m;if(!R||!Q.acL){$$('[data-acm]').forEach(b=>b.classList.toggle('on',b.dataset.acm===m));return}if(m!=='ext')loadInside();lighting(m);store.set('acmode',m);$$('[data-acm]').forEach(b=>b.classList.toggle('on',b.dataset.acm===m));closeCard();
  ctl.enabled=m==='ext';if(m==='ext'){cam.fov=40;cam.updateProjectionMatrix();ctl.minDistance=2.2}
  const P=Object.keys(VIEWS[m]);$('#acpre').innerHTML=P.map(n=>`<button class="chip" data-pre="${n}">${n==='home'?'Whole aircraft':n}</button>`).join('');
  preset(m==='ext'?'home':P[0]);renderLabels()}
-function renderLabels(){const L=$('#aclab');L.innerHTML=(HOT[mode]||[]).map(h=>`<button class="acl" data-h="${h.id}"><span class="dot"></span><span class="tx">${esc(h.l)}</span></button>`).join('');L.hidden=!labels}
+function renderLabels(){const L=$('#aclab');L.innerHTML=HOTS().map(h=>`<button class="acl" data-h="${h.id}"><span class="dot"></span><span class="tx">${esc(h.l)}</span></button>`).join('');L.hidden=!labels}
 let occL=null;function occ(){return occL||(occL=real.children.filter(o=>/^r_(fus|nac|wing|fin|grey)$/.test(o.name)))}
 const V3=()=>new THREE.Vector3();let rc=null;
-function placeLabels(){if(!labels||(mode==='ext'?!real:!model))return;const el=$('#accv'),w=el.clientWidth,h=el.clientHeight;const list=HOT[mode]||[];rc=rc||new THREE.Raycaster();
+function placeLabels(){if(!labels||(mode==='ext'?!real:!model))return;const el=$('#accv'),w=el.clientWidth,h=el.clientHeight;const list=HOTS();rc=rc||new THREE.Raycaster();
  list.forEach(hs=>{const b=$(`#aclab [data-h="${hs.id}"]`);if(!b)return;const p=new THREE.Vector3(...hs.p);const q=p.clone().project(cam);
   let vis=q.z<1&&q.x>-1.05&&q.x<1.05&&q.y>-1.05&&q.y<1.05;
   if(vis&&frame%30===(list.indexOf(hs)*2)%30&&mode==='ext'){const d=p.clone().sub(cam.position);const dist=d.length();rc.set(cam.position,d.normalize());rc.far=dist-0.25;const hit=rc.intersectObjects(occ(),false)[0];b.dataset.occ=hit?'1':''}
@@ -4272,7 +4295,53 @@ function placeLabels(){if(!labels||(mode==='ext'?!real:!model))return;const el=$
   b.style.transform=`translate(${(q.x+1)/2*w}px,${(1-q.y)/2*h}px)`;b.classList.toggle('off',!vis);b.classList.toggle('occ',b.dataset.occ==='1');b._p=vis&&b.dataset.occ!=='1'?[(q.x+1)/2*w,(1-q.y)/2*h]:null});if(frame%10===0){const u=[];document.querySelectorAll('#aclab .acl').forEach(b=>{const t=b.querySelector('.tx');if(!b._p){return}const W=(t.offsetWidth||b._w||80);b._w=W;const x=b._p[0]+14,y=b._p[1]-12,k=u.some(a=>x<a[0]+a[2]+4&&x+W>a[0]&&Math.abs(y-a[1])<25)||x+W>w;t.style.visibility=k?'hidden':'';if(!k)u.push([x,y,W])})}}
 function loop(){cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);if(document.hidden||location.hash!=='#aircraft')return;const dt=Math.min(.05,clock.getDelta());frame++;
  Q4R.spin(real,spin,dt);R.shadowMap.autoUpdate=false;if(mode==='ext'?frame<90||(spin===1&&frame%2===0)||frame%60===0:frame%120===0)R.shadowMap.needsUpdate=true;
- if(mode==='ext')ctl.update();R.render(scene,cam);placeLabels()}
+ if(mode==='ext'){ctl.update();lights.draw(dt)}else R.render(scene,cam);placeLabels()}
+
+/* ---------- exterior lights: the same switches as the overhead panel, with what each light is for (AOM 6.14.5, SOP, MEL) ---------- */
+const lights=(()=>{
+const LT={
+ app:{n:'Approach',l:'Approach lights',c:'#ffe9bf',sw:'EXTERIOR LIGHTS panel, left · APPROACH',w:'Leading edge of each wing, the outboard lamp of the pair next to the engine.',d:'Light the area straight ahead for the approach. They point along the axis of the aircraft.',u:'On when you get take-off clearance. Off above 10,000 ft AFE. On again below 10,000 ft AFE in descent.',m:'At night one inboard and/or one outboard landing light may be inoperative, if no steep approach is flown (MEL 33-40-7).',pdf:[1826,'AOM 6.14.5.1'],cam:[[13.5,2.7,9],[4.2,1.4,-2]]},
+ flare:{n:'Flare',l:'Flare lights',c:'#ffe9bf',sw:'EXTERIOR LIGHTS panel, left · FLARE',w:'Leading edge of each wing, the inboard lamp, close to the engine.',d:'Light the runway during the flare. They are angled down (4° in the Pilot Training Manual), so the light falls closer to the aircraft than the approach lights.',u:'Used with the approach lights: on for take-off and landing, normally off after landing.',m:'Counted with the four landing lights in MEL 33-40-7.',pdf:[1826,'AOM 6.14.5.1'],cam:[[13.5,2.7,9],[4.2,1.4,-2]]},
+ taxi:{n:'Taxi',l:'Taxi light',c:'#ffe9bf',sw:'EXTERIOR LIGHTS panel, left · TAXI',w:'On the part of the nose gear that steers.',d:'Shines where the nose wheel points, so it follows the turn. It does not come on if the landing gear is not locked down.',u:'On when you start to taxi. It may be turned off at line-up. At the gate it goes off when you have the marshaller in sight, so that you do not dazzle him.',m:'May be inoperative if the landing lights work (MEL 33-40-8).',pdf:[1826,'AOM 6.14.5.2'],cam:[[4.6,.9,15.5],[0,-.2,7]]},
+ insp:{n:'Wing insp',l:'Wing and engine inspection lights',c:'#fff3d6',sw:'EXTERIOR LIGHTS panel, right · WING INSP',w:'Wing: outboard side of each nacelle. Engine: one on each side of the fuselage, facing the engine.',d:'One switch works both. The wing lights shine along the leading edge, so you can see ice and watch the de-ice boots at night. The engine lights show the spinner, nacelle and inboard leading edge.',u:'At night in or near icing. From the flight deck they light only the inboard boots well enough to judge the ice.',m:'Without them, no flight at night in known or forecast icing, except for a short time under set conditions (MEL 33-40-9).',pdf:[1830,'AOM 6.14.5.6'],cam:[[15,5.4,5],[6,2.2,-5]]},
+ red:{n:'Red',l:'Red recognition light',c:'#ff4a3d',sw:'EXTERIOR LIGHTS panel, right · A/COL to RED',w:'Top of the fuselage, just forward of the wing.',d:'Warns people on the ground that an engine is running or about to start. Setting A/COL to RED also starts the flight data recorder.',u:'RED when start clearance is received, and RED again after landing.',m:'May be inoperative if you make sure the area is clear before start and while engines run (MEL 33-40-4).',pdf:[1830,'AOM 6.14.5.5'],cam:[[9,5.4,9],[0,1.8,-2.4]]},
+ white:{n:'White',l:'White anti-collision lights',c:'#dfe9ff',sw:'EXTERIOR LIGHTS panel, right · A/COL to WHITE',w:'Two: on top of the bullet fairing at the tail, and under the centre fuselage.',d:'Strong white flashes so that other aircraft see you from far away. Red and white can never be on together. Each light has a primary and a secondary element.',u:'WHITE at line-up. Back to RED after landing.',m:'At night at least one element must work at each position (MEL 33-40-2).',pdf:[1830,'AOM 6.14.5.4'],cam:[[17,4.6,-31],[0,2.6,-14]]},
+ pos:{n:'Posn',l:'Position lights',c:'#6dff9e',sw:'EXTERIOR LIGHTS panel, right · POSN',w:'Red in the left wing tip, green in the right wing tip, two white at the aft end of the bullet fairing.',d:'Show others which way you are going. If you see its red light, you see its left side. Red and green together: it is coming towards you. White alone: you see its tail.',u:'On in the AOM check when the aircraft is powered. About 1 second after you switch on, the secondary lights go off and stay armed.',m:'One bulb at each position may be inoperative. For daylight, all may be (MEL 33-40-1).',pdf:[1827,'AOM 6.14.5.3'],cam:[[2.5,4.2,27],[0,1.8,-3]]},
+ logo:{n:'Tail logo',l:'Tail logo lights',c:'#ffffff',sw:'EXTERIOR LIGHTS panel, right · TAIL LOGO',w:'Flush in the underside of the left and right horizontal stabilizers.',d:'Light the fin and its logo. They also help others to see you. This is an option, not on every aircraft.',u:'On at night in descent below 10,000 ft AFE.',m:'May be inoperative (MEL 33-40-3).',pdf:[1830,'AOM 6.14.5.8'],cam:[[13,4.4,-33],[0,4,-20.5]]},
+ ice:{n:'Ice detect',l:'Wiper ice detection lights',c:'#dff3ff',sw:'W/S WIPER ICE DETECT button on each side panel. Push and hold.',w:'On top of the glareshield, on the outboard side, facing the wiper arm.',d:'Light the small spigot on each wiper arm, where you see the first ice at night. Here the button stays on so that you can look.',u:'At night when you check for ice.',m:'',pdf:[1816,'AOM 6.14 (page 1816)'],cam:[[3.0,2.3,10.2],[.2,1.25,6.5]]},
+ egress:{n:'Emergency',l:'Exterior emergency (egress) lights',c:'#fff6e0',sw:'EMER LIGHTS switch on the overhead: ON, ARM, OFF',w:'Four, one by each emergency exit.',d:'Light the ground just outside the exits for an evacuation. They use their own battery packs. In ARM they come on by themselves if the left main DC bus fails.',u:'Set to ARM for flight.',m:'See MEL 33-50-1.',pdf:[1832,'AOM 6.14.6'],cam:[[13,2.6,12],[1,.2,-1.5]]},
+ tips:{n:'Tip strobes',l:'Wing-tip strobes',c:'#dfe9ff',sw:'No separate switch in the AOM',w:'At each wing tip, as in the lighting picture you may see for other Q400s.',d:'Some pictures show white strobes at the wing tips. The AOM, the Pilot Training Manual and the MEL in this app list only two white anti-collision lights: tail top and belly. Check your own aircraft.',u:'',m:'',pdf:[1829,'AOM figure 6.14-22'],cam:[[16,4.4,18],[4,1.8,-4]]}};
+const SIT=[['Before start',['pos','red'],'A/COL to RED when start clearance is received.',[93,'SOP p. 93']],['Taxi',['pos','red','taxi'],'Taxi light on as you start to move.',[100,'SOP p. 100']],['Line-up',['pos','white','app','flare','taxi'],'A/COL to WHITE, landing lights on with take-off clearance. The taxi light may be turned off here.',[234,'SOP p. 234']],['Climb above 10,000 ft',['pos','white'],'Exterior lights off at 10,000 ft above the field. Position and anti-collision lights stay on.',[107,'SOP p. 107']],['Descent below 10,000 ft',['pos','white','app','flare','taxi','logo'],'Landing and taxi lights on. At night the logo lights too.',[117,'SOP p. 117']],['After landing',['pos','red','taxi'],'Landing lights off as ordered by the captain, A/COL back to RED.',[141,'SOP p. 141']],['At the gate',['pos','red'],'Taxi light off with the marshaller in sight.',[143,'SOP p. 143']]];
+let X=null,on=store.get('aclon',['pos']),when=store.get('acwhen','day'),open=store.get('acltopen',true),cur=null,sit=null,quiz=null;
+const has=k=>on.includes(k),save=()=>{store.set('aclon',on);store.set('acwhen',when)};
+const push=()=>{if(!X)return;for(const k in LT)X.on[k]=quiz?quiz.k===k:has(k)};
+const night=()=>{if(when==='day'&&!store.get('acnt',0)){store.set('acnt',1);setWhen('night')}};
+function setWhen(k){when=k;if(X&&mode==='ext')X.time(k);save();draw()}
+function set(k,v){on=on.filter(x=>x!==k);if(v){on.push(k);if(k==='red')on=on.filter(x=>x!=='white');if(k==='white')on=on.filter(x=>x!=='red');night()}sit=null;cur=k;push();save();draw()}
+const sw=k=>`<button type="button" data-lt="${k}" aria-pressed="${has(k)}" class="${cur===k?'cur':''}" style="--lc:${LT[k].c}"><i></i>${LT[k].n}<small>${has(k)?'On':'Off'}</small></button>`;
+function info(){if(quiz){const q=quiz;return`<div class="ltinfo"><h3>Which light is on?</h3><p style="margin:0">Look at the aircraft, then choose.</p><div class="ltq">${q.o.map(k=>`<button class="btn ${q.a?(k===q.k?'ok':k===q.a?'no':''):''}" data-ltq="${k}">${esc(LT[k].l)}</button>`).join('')}</div>${q.a?`<p style="margin:4px 0 10px"><b>${q.a===q.k?'Correct.':'It is: '+esc(LT[q.k].l)+'.'}</b> ${esc(LT[q.k].d)}</p>`:''}<div class="row">${q.a?'<button class="btn pri" data-ltb="next">Next light</button>':'<button class="btn sm" data-ltb="look">Look closer</button>'}<button class="btn sm" data-ltb="end">End quiz</button><span class="dim" style="align-self:center">${q.r} of ${q.n} correct</span></div></div>`}
+ if(sit!=null){const x=SIT[sit];return`<div class="ltinfo"><h3>${esc(x[0])}</h3><dl><dt>On</dt><dd>${x[1].map(k=>esc(LT[k].l)).join(', ')}</dd><dt>Why</dt><dd>${esc(x[2])}</dd></dl><div class="row">${Q.refBtn('sop',x[3][0],x[3][1])}</div></div>`}
+ if(!cur)return'<p class="dim" style="margin:0 2px">Tap a switch to turn a light on or off and read what it is for.</p>';const x=LT[cur];
+ return`<div class="ltinfo"><h3>${esc(x.l)}</h3><dl><dt>Where</dt><dd>${esc(x.w)}</dd><dt>What for</dt><dd>${esc(x.d)}</dd>${x.u?`<dt>When</dt><dd>${esc(x.u)}</dd>`:''}<dt>Switch</dt><dd>${esc(x.sw)}</dd>${x.m?`<dt>If it fails</dt><dd>${esc(x.m)}</dd>`:''}</dl><div class="row"><button class="btn pri" data-ltb="show">Show me this light</button>${Q.refBtn('aom',x.pdf[0],x.pdf[1])}</div></div>`}
+function draw(){const e=$('#aclt'),b=$('#acltb');if(!e)return;const v=open&&mode==='ext';e.hidden=!v;b.hidden=mode!=='ext';b.classList.toggle('on',open);b.setAttribute('aria-expanded',open);$('.acstage').classList.toggle('lt',v);if(!v){relabel();return}relabel();const ac=has('red')?'red':has('white')?'white':'off';
+ e.innerHTML=`<div class="ltbar"><div class="ltseg" role="group" aria-label="Time of day">${[['day','Day'],['dusk','Dusk'],['night','Night']].map(([k,n])=>`<button class="chip ${when===k?'on':''}" data-ltw="${k}">${n}</button>`).join('')}</div><div class="ltseg"><button class="chip" data-ltb="all">All lights on</button><button class="chip" data-ltb="off">All lights off</button><button class="chip ${quiz?'on':''}" data-ltb="quiz">Light quiz</button></div></div>
+ ${quiz?info():`<div class="ltpan"><div class="ltbox"><h3>Landing and taxi lights</h3><div class="ltsw">${sw('app')+sw('flare')+sw('taxi')}</div></div>
+ <div class="ltbox"><h3>Exterior lights</h3><div class="ltsw">${sw('insp')}<div class="lt3">A/COL<div role="group" aria-label="Anti-collision light">${[['red','Red','#ff4a3d'],['off','Off','#aeb9c3'],['white','White','#dfe9ff']].map(([k,n,c])=>`<button type="button" class="lt3b ${ac===k?'on':''}" style="--lc:${c}" data-ltac="${k}" aria-pressed="${ac===k}">${n}</button>`).join('')}</div></div>${sw('pos')+sw('logo')}</div></div>
+ <div class="ltbox"><h3>Other outside lights</h3><div class="ltsw">${sw('ice')+sw('egress')+sw('tips')}</div></div></div>${info()}
+ <div class="ltbox"><h3>Set the lights for a phase of flight</h3><div class="ltseg">${SIT.map((x,i)=>`<button class="chip ${sit===i?'on':''}" data-lts="${i}">${x[0]}</button>`).join('')}</div></div>`}`}
+function look(k){const[a,t]=LT[k].cam,f=cam.aspect<.9?1.45:cam.aspect<1.2?1.2:1;nowPre='';closeCard();key='';relabel();cam.position.set(...t.map((v,i)=>v+(a[i]-v)*f));cam.position.y=Math.max(-.9,cam.position.y);ctl.target.set(...t);ctl.update();$$('#acpre .chip').forEach(b=>b.classList.remove('on'));const st=$('.acstage').getBoundingClientRect();if(st.top<0)$('.acstage').scrollIntoView({block:'start',behavior:'smooth'})}
+function ask(){const K=['app','flare','taxi','insp','red','white','pos','logo','egress'],k=K.filter(x=>x!==(quiz&&quiz.k))[Math.random()*(K.length-1)|0],o=[k];while(o.length<4){const q=K[Math.random()*K.length|0];if(!o.includes(q))o.push(q)}o.sort(()=>Math.random()-.5);quiz={k,o,a:null,r:quiz?quiz.r:0,n:quiz?quiz.n:0};if(when==='day')setWhen('night');preset('home');push();draw()}
+const names=()=>{if(quiz)return[];if(!X||when==='day'||!open)return null;const n={},N={pos:['Left position light (red)','Right position light (green)','Aft position lights (white)'],insp:['Wing inspection light',0,'Engine inspection light'],white:['Upper anti-collision light','Lower anti-collision light']};return X.list.filter(l=>has(l.id)).map((l,i)=>{const k=n[l.id]=(n[l.id]??-1)+1,t=N[l.id]?N[l.id][k]:k?0:LT[l.id].l;return t?{id:'lt_'+l.id+'_'+i,l:t,p:l.p}:0}).filter(Boolean)};
+let key='';const relabel=()=>{const k=[mode,when,open,!!quiz,on.join(),GEARV.test(nowPre)].join('|');if(k!==key){key=k;if(real&&X)renderLabels()}};
+return{names,pick(k){cur=k;sit=null;draw();const e=$('#aclt .ltinfo');e&&e.scrollIntoView({block:'nearest',behavior:'smooth'})},make(){X=Q4R.lamps(R,scene,real,Q.acA);push()},
+ mode(e){if(!X)return;X.grp.visible=e;if(e){X.time(when);push()}else X.rest();draw()},away(){if(X)X.rest()},
+ draw(dt){X.draw(cam,dt,()=>R.render(scene,cam))},ui:draw,
+ click(e){const t=e.target,b=t.closest('[data-lt]');if(t.closest('#acltb')){open=!open;store.set('acltopen',open);draw();return 1}if(!t.closest('#aclt'))return 0;if(b){set(b.dataset.lt,!has(b.dataset.lt));return 1}
+  const a=t.closest('[data-ltac]');if(a){const k=a.dataset.ltac;if(k==='off'){on=on.filter(x=>x!=='red'&&x!=='white');sit=null;push();save();draw()}else set(k,true);return 1}
+  const w=t.closest('[data-ltw]');if(w){store.set('acnt',1);setWhen(w.dataset.ltw);return 1}
+  const s=t.closest('[data-lts]');if(s){sit=+s.dataset.lts;on=[...SIT[sit][1]];cur=null;night();push();save();draw();return 1}
+  const q=t.closest('[data-ltq]');if(q){if(!quiz.a){quiz.a=q.dataset.ltq;quiz.n++;if(quiz.a===quiz.k)quiz.r++;look(quiz.k);draw()}return 1}
+  const c=t.closest('[data-ltb]');if(!c)return 0;const k=c.dataset.ltb;if(k==='all'){on=Object.keys(LT).filter(x=>x!=='red'&&x!=='tips');sit=null;cur=null;night()}else if(k==='off'){on=[];sit=null;cur=null}else if(k==='show'){if(!has(cur)){set(cur,true)}look(cur);return 1}else if(k==='look'){look(quiz.k);return 1}else if(k==='quiz'){if(quiz)quiz=null;else{ask();return 1}}else if(k==='next'){ask();return 1}else if(k==='end')quiz=null;push();save();draw();return 1}}})();
 /* look-around for flight deck and cabin */
 let drag=null,pinch=0;const pts=new Map();
 const zoom=f=>{fov=Math.max(18,Math.min(88,f));cam.fov=fov;cam.updateProjectionMatrix()},gap=()=>{const[a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1};
@@ -4284,16 +4353,17 @@ function onWheel(e){if(mode==='ext')return;e.preventDefault();zoom(fov+e.deltaY*
 /* info card */
 function openCard(h){sel=h;const s=h.sys&&Q.C?Q.C.systems.find(x=>x.id===h.sys):null;
  $('#accard').innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><h3 style="margin:0">${esc(h.l)}</h3><button class="btn sm" data-acx>Close</button></div>
- ${s?`<p class="dim" style="margin:6px 0 4px;font-size:13px">${esc(s.name)} · ATA ${esc(s.ata||'')}</p><p style="margin:0 0 10px;font-size:14px">${esc(s.sum)}</p>`:''}
+ ${h.d?`<p class="tx2">${esc(h.d)}</p>`:s?`<p class="dim" style="margin:6px 0 4px;font-size:13px">${esc(s.name)} · ATA ${esc(s.ata||'')}</p><p style="margin:0 0 10px;font-size:14px">${esc(s.sum)}</p>`:''}
  ${h.fdx?'<p style="margin:6px 0 10px;font-size:14px">Open this area in the flight-deck explorer to see every panel, its controls and the AOM figure.</p>':''}
  <div class="row">${h.go==='fd'?'<button class="btn sm pri" data-acgo="fd">Enter the flight deck</button>':''}${h.go==='cab'?'<button class="btn sm pri" data-acgo="cab">Walk the cabin</button>':''}
- ${s?`<button class="btn sm pri" data-acsys="${s.id}">Open ${esc(s.name)} system</button>`:''}${h.fdx?`<button class="btn sm pri" data-acfdx="${h.fdx}">Open in flight-deck explorer</button>`:''}${h.q?`<button class="btn sm" data-acq="${esc(h.q)}">Search the manuals</button>`:''}</div>`;
+ ${s?`<button class="btn sm pri" data-acsys="${s.id}">Open ${esc(s.name)} system</button>`:''}${h.fdx?`<button class="btn sm pri" data-acfdx="${h.fdx}">Open in flight-deck explorer</button>`:''}${h.pdf?Q.refBtn('aom',h.pdf,'See the AOM figure'):h.q?`<button class="btn sm" data-acq="${esc(h.q)}">Search the manuals</button>`:''}</div>`;
  $('#accard').hidden=false}
 function closeCard(){sel=null;const c=$('#accard');if(c)c.hidden=true}
 document.addEventListener('click',e=>{if(!e.target.closest('#v-aircraft'))return;
  const m=e.target.closest('[data-acm]');if(m){setMode(m.dataset.acm);return}
  const p=e.target.closest('[data-pre]');if(p){preset(p.dataset.pre);return}
- const h=e.target.closest('[data-h]');if(h){openCard((HOT[mode]||[]).find(x=>x.id===h.dataset.h));return}
+ const h=e.target.closest('[data-h]');if(h){if(/^lt_/.test(h.dataset.h)){lights.pick(h.dataset.h.split('_')[1]);return}openCard((HOT[mode]||[]).find(x=>x.id===h.dataset.h));return}
+ if(lights.click(e))return;
  if(e.target.closest('[data-acx]')){closeCard();return}
  const g=e.target.closest('[data-acgo]');if(g){setMode(g.dataset.acgo);return}
  const sy=e.target.closest('[data-acsys]');if(sy){const id=sy.dataset.acsys;Q.go('sysx');setTimeout(()=>Q.sysx.sys(id),350);return}
@@ -4303,8 +4373,8 @@ document.addEventListener('click',e=>{if(!e.target.closest('#v-aircraft'))return
  if(e.target.id==='aclabs'){labels=!labels;store.set('aclab',labels);e.target.classList.toggle('on',labels);$('#aclab').hidden=!labels;return}});
 const cvEl=()=>$('#accv');
 (Q.ready=Q.ready||[]).push(()=>{const cv=cvEl();if(!cv)return;cv.addEventListener('pointerdown',onDown);cv.addEventListener('pointermove',onMove);cv.addEventListener('pointerup',onUp);cv.addEventListener('pointercancel',onUp);cv.addEventListener('wheel',onWheel,{passive:false});
- $('#acspin').textContent=['Props stopped','Props idle','Props high RPM'][spin];$('#aclabs').classList.toggle('on',labels);mode=store.get('acmode','ext');if(location.hash==='#aircraft')boot()});
-addEventListener('hashchange',()=>{if(location.hash==='#aircraft'){boot();if(R){size();loop()}}});
+ $('#acspin').textContent=['Props stopped','Props idle','Props high RPM'][spin];$('#aclabs').classList.toggle('on',labels);mode=store.get('acmode','ext');lights.ui();if(location.hash==='#aircraft')boot()});
+addEventListener('hashchange',()=>{if(location.hash==='#aircraft'){boot();if(R){size();lights.mode(mode==='ext');loop()}}else lights.away()});
 Q.aircraft={boot,setMode};
 }
 
