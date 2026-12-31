@@ -9,8 +9,9 @@
 <link href="vendor-fonts.css" rel="stylesheet">
 <meta name="robots" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Q400 Pro">
+<link rel="preload" as="script" href="vendor-three.min.js"><link rel="preload" as="script" href="vendor-OrbitControls.js"><link rel="preload" as="script" href="vendor-real-real3d.js"><link rel="preload" as="script" href="vendor-real-sys3d.js">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>{const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(r=>{const w=r.installing||r.waiting;if(w)w.addEventListener('statechange',()=>{if(w.state==='activated'&&!had&&window.Q4&&Q4.toast)Q4.toast('Saved for offline use on this device.')})}).catch(()=>{});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}})</script>
-<script>window.Q4_VERSION='3.7.0';window.Q4_KEYID='93129691872a9c67'</script><script src="pictures.js"></script><script src="pack.js"></script><script src="firebase-config.js"></script><script src="icons.js"></script><script src="look.js"></script><script src="auth.js"></script>
+<script>window.Q4_VERSION='3.8.0';window.Q4_KEYID='93129691872a9c67'</script><script src="pictures.js"></script><script src="pack.js"></script><script src="firebase-config.js"></script><script src="icons.js"></script><script src="look.js"></script><script src="auth.js"></script>
 <style>
 /* VOICE   work tool for line pilots – calm, exact, night-flight-deck
    IDEA    the Q400 glass cockpit: black glass, EFIS cyan/green/amber/magenta, B612 lettering made for cockpit screens
@@ -283,6 +284,16 @@ mark.rdq{background:#facc15;color:#111;border-radius:2px}mark.rdhl{background:#f
 .sxtools button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line2);background:var(--glass);color:var(--ink);font-size:20px}
 .sxviews{position:absolute;left:12px;bottom:12px;display:flex;gap:6px;flex-wrap:wrap}
 .sxviews button{height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--line2);background:var(--glass);color:var(--ink);font-size:12.5px}
+.sxviews button:disabled{opacity:.45}
+.sxstage.day .sxviews button,.sxstage.day .sxtools button{background:rgba(8,18,31,.84);border-color:rgba(255,255,255,.3);color:#fff}
+.sxstage.day .sxviews button.on{border-color:#ffc845;color:#ffd35c}
+.sxstage.day #sxload{background:rgba(8,18,31,.8);color:#fff}
+#sxdim{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#sxdim div{position:absolute;left:0;top:0;padding:4px 10px 5px;border-radius:9px;background:rgba(5,12,22,.88);border:1px solid #ffc845;color:#fff;font-size:12px;line-height:1.25;text-align:center;white-space:nowrap;will-change:transform}
+#sxdim b{color:#ffd35c;font-size:13.5px}
+#sxdim small{display:block;color:#c9d3de;font-size:10.5px}
+.sxviews{gap:5px}
+.sxviews button{padding:0 10px}
 .sxviews button.on{border-color:var(--cyan);color:var(--cyan)}
 .sxcard{grid-row:2;grid-column:2;overflow:auto;background:var(--panel);border-left:1px solid var(--line2);padding:18px 18px 40px}
 .sxh{display:flex;gap:10px;align-items:center;margin-bottom:6px}
@@ -1039,9 +1050,9 @@ html:not(.novaOn):not(.q4lock) body:has(#rd:not([hidden])) #nvFab{display:block}
 </div></section>
 <section class="view" id="v-sysx"><div class="sxwrap">
  <div class="sxtop"><div class="sxtabs" id="sxtabs"></div><div class="sxsearch"><input id="sxq" type="search" placeholder="Search part, valve, caution…" autocomplete="off"><div id="sxres" hidden></div></div></div>
- <div class="sxstage"><div id="sx3d"></div><div id="sxlab"></div><div id="sxload" class="dim">Loading the 3D airframe…</div>
+ <div class="sxstage"><div id="sx3d"></div><div id="sxlab"></div><div id="sxdim" hidden></div><div id="sxload" class="dim">Loading the 3D airframe…</div>
   <div class="sxtools"><button data-sxz="in" aria-label="Zoom in">+</button><button data-sxz="out" aria-label="Zoom out">−</button><button data-sxz="home" aria-label="Reset view">⌂</button></div>
-  <div class="sxviews"><button data-sxv="top">Top</button><button data-sxv="side">Side</button><button data-sxv="front">Front</button><button data-sxv="rear">Rear</button><button id="sxlabbtn">Labels</button><button id="sxflowbtn">Flow</button><button id="sxsheet" aria-label="Bigger 3D">⤢</button></div>
+  <div class="sxviews"><button data-sxv="top">Top</button><button data-sxv="side">Side</button><button data-sxv="front">Front</button><button data-sxv="rear">Rear</button><button id="sxlabbtn">Labels</button><button id="sxflowbtn">Flow</button><button id="sxpropbtn" aria-pressed="false">Rotate propellers</button><button id="sxextbtn" aria-pressed="false">Exterior</button><button id="sxdimbtn" aria-pressed="false">Dimensions</button><button id="sxsheet" aria-label="Bigger 3D">⤢</button></div>
  </div>
  <aside class="sxcard" id="sxcard"></aside>
 </div></section>
@@ -1238,7 +1249,7 @@ const Q=window.Q4,{$,$$,esc}=Q;let C,S,cur=null,inited=false,running=false;
 let renderer,scene,camera,controls,clock,ac,overlay,flows=[],labels=[],surf={},gear=[],props=[],ghost=[],xray=true,flowOn=true,gearDown=true,gearT=1;
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 async function init(){if(inited)return;inited=true;
- try{const ld=async f=>{if(window.Q4EMB){const e=document.createElement('script');e.textContent=Q4EMB.text(f);document.head.appendChild(e)}else await loadScript(f)};if(!window.THREE)await ld('vendor-three.min.js');if(!THREE.OrbitControls)await ld('vendor-OrbitControls.js');if(!window.Q4R)await ld('vendor-real-real3d.js');if(!Q4R.part)await ld('vendor-real-sys3d.js');Q4R.fixData(window.Q4SYSD||[])}
+ try{const ld=async f=>{if(window.Q4EMB){const e=document.createElement('script');e.textContent=Q4EMB.text(f);document.head.appendChild(e)}else if(window.Q4ND&&Q4ND[f])await Q4ND[f];else await loadScript(f)};if(!window.THREE)await ld('vendor-three.min.js');if(!THREE.OrbitControls)await ld('vendor-OrbitControls.js');if(!window.Q4R)await ld('vendor-real-real3d.js');if(!Q4R.part)await ld('vendor-real-sys3d.js');Q4R.fixData(window.Q4SYSD||[])}
  catch(e){$('#load3d').textContent='3D view could not start on this device. System details are still below.';return}
  const cv=$('#c3d');renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
  renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;scene=new THREE.Scene();Q4R.studio(renderer,scene);camera=new THREE.PerspectiveCamera(38,1,.1,400);clock=new THREE.Clock();
@@ -1621,7 +1632,7 @@ greet();
 <script>
 {
 const Q=window.Q4,{$,$$,esc,store}=Q,root=document.documentElement;
-const VER='3.7.0';
+const VER='3.8.0';
 const ver=()=>'v'+VER;
 
 /* ---------- display modes and text size ---------- */
@@ -2681,22 +2692,23 @@ return S;})();
    Data: window.Q4SYSD (sysdata.js, from the AOM). Positions are schematic. */
 const Q=window.Q4,{$,$$,esc,store}=Q,D=window.Q4SYSD||[];
 const glbUrl=()=>window.Q4EMB&&Q4EMB.bin?Q4EMB.bin('vendor-q400.glb','model/gltf-binary'):'vendor-q400.glb';
-const need=src=>new Promise((res,rej)=>{if(src.includes('GLTFLoader')&&THREE.GLTFLoader)return res();if(src.includes('Orbit')&&THREE.OrbitControls)return res();if(src.includes('RoomEnv')&&THREE.RoomEnvironment)return res();if(src.includes('three.min')&&window.THREE)return res();if(src.includes('real3d')&&window.Q4R)return res();if(src.includes('sys3d')&&window.Q4R&&Q4R.part)return res();
- const s=document.createElement('script');if(window.Q4EMB){try{s.textContent=Q4EMB.text(src);document.head.appendChild(s);return res()}catch(e){return rej(e)}}s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+const need=src=>{const L=window.Q4ND=window.Q4ND||{};return L[src]||(L[src]=new Promise((res,rej)=>{if(src.includes('GLTFLoader')&&window.THREE&&THREE.GLTFLoader)return res();if(src.includes('Orbit')&&window.THREE&&THREE.OrbitControls)return res();if(src.includes('RoomEnv')&&window.THREE&&THREE.RoomEnvironment)return res();if(src.includes('three.min')&&window.THREE)return res();if(src.includes('real3d')&&window.Q4R)return res();if(src.includes('sys3d')&&window.Q4R&&Q4R.part)return res();
+ const s=document.createElement('script');if(window.Q4EMB){try{s.textContent=Q4EMB.text(src);document.head.appendChild(s);return res()}catch(e){return rej(e)}}s.async=false;s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)}).catch(e=>{delete L[src];throw e}))};
 let R,scene,cam,ctl,model,ghost=[],sysG=null,cur=null,sel=null,built=false,running=false,clock,flows=[],pick=[],labels=[],showLab=store.get('sxlab',innerWidth>700),showFlow=store.get('sxflow',true),tgt=null;
 const ALL=()=>D.flatMap(s=>s.comps.map(c=>Object.assign({sys:s},c)));
 const byId=id=>ALL().find(c=>c.id===id);
 let shell=null,parts=[],spins=[],ready=null;
+const files=()=>Promise.all(['vendor-three.min.js','vendor-OrbitControls.js','vendor-real-real3d.js','vendor-real-sys3d.js'].map(need));
 async function build(){return ready||(ready=build2())}
 async function build2(){if(built)return;built=true;const host=$('#sx3d');
- try{await need('vendor-three.min.js');await need('vendor-OrbitControls.js');await need('vendor-real-real3d.js');await need('vendor-real-sys3d.js')}catch(e){$('#sxload').textContent='3D engine could not load.';return}
+ try{await files()}catch(e){$('#sxload').textContent='The 3D could not load. Check your internet and open this page again.';built=false;ready=null;return}
  Q4R.fixData(D);await new Promise(r=>setTimeout(r,30));
  R=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});R.setPixelRatio(Math.min(innerWidth<700?1.75:2,devicePixelRatio));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.02;host.appendChild(R.domElement);
  scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(42,1,.1,400);cam.position.set(26,18,22);Q4R.studio(R,scene);
  ctl=new THREE.OrbitControls(cam,R.domElement);ctl.target.set(0,1.8,-6);ctl.enableDamping=true;ctl.minDistance=.7;ctl.maxDistance=90;ctl.zoomSpeed=1.3;ctl.update();
  scene.add(new THREE.HemisphereLight(0xdcebff,0x26303a,.35));const dl=new THREE.DirectionalLight(0xffffff,1.5);dl.position.set(12,22,14);scene.add(dl);const rl=new THREE.DirectionalLight(0x8fc4ff,.7);rl.position.set(-16,8,-20);scene.add(rl);
  const grid=new THREE.GridHelper(80,80,0x1e3a5f,0x13253d);grid.position.y=Q4R.GY;grid.material.transparent=true;grid.material.opacity=.4;scene.add(grid);
- clock=new THREE.Clock();shell=Q4R.xray();scene.add(shell);$('#sxload').hidden=true;resize();
+ inside=[...scene.children];clock=new THREE.Clock();R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;shell=Q4R.xray();scene.add(shell);inside.push(shell);$('#sxload').hidden=true;resize();
  new ResizeObserver(resize).observe(host);
  R.domElement.addEventListener('pointerdown',e=>{R.domElement._d=[e.clientX,e.clientY]});
  R.domElement.addEventListener('pointerup',e=>{const d=R.domElement._d;if(!d||Math.hypot(e.clientX-d[0],e.clientY-d[1])>6)return;tap(e)});
@@ -2711,33 +2723,71 @@ function show(id){const s=D.find(x=>x.id===id)||D[0];cur=s;store.set('sxsys',s.i
  for(const c of s.comps){const g=Q4R.part(c,s.color,spins);g.traverse(o=>{if(o.isMesh)pick.push(o)});sysG.add(g);parts.push(g);
   if(c.pos&&c.pos[0])labels.push({id:c.id,name:c.name,p:new THREE.Vector3(...c.pos[0]),c:c.c||s.color})}
  sysG.add(Q4R.extras(s.id));
- scene.add(sysG);chips();sheetSys();labelsDom();const v=VIEW[s.id]||[[22,16,20],[0,1.8,-6]];fly(fit(v),v[1])}
+ scene.add(sysG);if(ext){ext=false;look()}chips();sheetSys();labelsDom();const v=VIEW[s.id]||[[22,16,20],[0,1.8,-6]];fly(fit(v),v[1])}
 const VIEW={eng:[[9.4,3.2,-2.2],[4.6,1.75,-4.5]],apu:[[3.6,3.4,-18.2],[0,1.4,-21.2]],oxy:[[4.2,2.6,10.5],[0,.6,6.7]],fuel:[[9,17,7],[1.5,2,-6.2]],gear:[[13,3.4,8],[1,.4,-2.5]],elec:[[13,8,15],[1,1,-.5]],pneu:[[13,10,3],[0,2,-9]],ac:[[11,7,-1],[0,.9,-9]],hyd:[[13,8.5,5],[.4,1.8,-8]],fc:[[13,9,-29],[0,3.2,-13]],ice:[[14,7,9],[1,2.4,-4.5]],fire:[[12,7,5],[1.5,1.6,-3.5]]};
 const fit=v=>{const k=cam.aspect<.75?1.75:cam.aspect<1.1?1.4:1;return v[1].map((t,i)=>t+(v[0][i]-t)*k)};
 function fly(p,t){tgt={p:new THREE.Vector3(...p),t:new THREE.Vector3(...t)}}
 function focus(c){const p=new THREE.Vector3(...c.pos[0]);const b=new THREE.Box3();const g=parts.find(x=>x.userData.id===c.id);let r=.5;if(g){let m=null,md=1e9;g.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingBox();const q=o.geometry.boundingBox,s=q.getSize(new THREE.Vector3()).length()/2;const d=q.distanceToPoint(p);if(d<md-.01||(Math.abs(d-md)<.02&&s>r)){md=d;r=s}}})}r=({mlg:.95,nlg:.6,brk:.42,propht:1.35,tank:3,surge:.8,coll:.8,inlet:.45,wshld:1.1,ail:1.7,splr:1.5,flaps:2.2,elev:1.9,rud:1.9,boots:2.4,core:.95})[c.id]||Math.max(.24,Math.min(r,5.5));const dir=cam.position.clone().sub(ctl.target);if(p.x<-1&&dir.x>0)dir.x*=-1;if(p.x>1&&dir.x<0)dir.x*=-1;dir.y=Math.max(dir.y,dir.length()*.25);dir.normalize();fly(p.clone().add(dir.multiplyScalar(r*3.4*(cam.aspect<.8?1.5:1)+.5)).toArray(),p.toArray())}
-function tap(e){const r=R.domElement.getBoundingClientRect(),m=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);const ray=new THREE.Raycaster();ray.setFromCamera(m,cam);const h=ray.intersectObjects(pick.filter(o=>o.userData.id));const f=h.find(x=>!x.object.material.transparent)||h[0];if(f)openComp(f.object.userData.id)}
-function labelsDom(){const box=$('#sxlab');box.innerHTML=labels.map(l=>`<button class="sxl" data-sxc="${l.id}" style="--c:${l.c}">${esc(l.name)}</button>`).join('');box.hidden=!showLab}
+function tap(e){if(ext)return;const r=R.domElement.getBoundingClientRect(),m=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);const ray=new THREE.Raycaster();ray.setFromCamera(m,cam);const h=ray.intersectObjects(pick.filter(o=>o.userData.id));const f=h.find(x=>!x.object.material.transparent)||h[0];if(f)openComp(f.object.userData.id)}
+/* The painted aircraft on the apron, and the official sizes (AOM 0.2 and 6.1.4.1), drawn on the model */
+let inside=[],ext=false,real=null,out=null,outP=null,showDim=store.get('sxdim',false),loopId=0,dimU=[],dimQ=[];
+const EXT={home:[[19,4.6,20],[0,1.5,-4.5]],tall:[[12.9,4.3,21.8],[.6,1,-1.5]]};
+const DV={in:[[23,12,21],[.5,1.9,-6.8]],out:[[25,9,22],[.5,2,-6.2]]};
+const extHome=()=>cam.aspect<1.02?EXT.tall:[fit(EXT.home),EXT.home[1]];
+function outside(){return outP||(outP=(async()=>{const T=['fus','fusb','wing','wingb','nac','nacb','fin','title','sky','apron'].map(n=>{const t=Q4R.tex(n);return t.image&&t.image.width?0:new Promise(r=>{t.on.push(r);setTimeout(r,20000)})});await Promise.all(T);
+ const keep=scene.environment;real=Q4R.exterior();real.visible=false;scene.add(real);let w;await new Promise(r=>{w=Q4R.apron(scene,R,()=>r());setTimeout(r,8000)});out={bg:scene.background,env:scene.environment,ground:w.ground,sun:w.sun,envIn:keep};if(!ext)look();return out})())}
+function look(){inside.forEach(o=>o.visible=!ext);if(sysG)sysG.visible=!ext;if(out){real.visible=out.ground.visible=out.sun.visible=ext;scene.background=ext?out.bg:null;scene.environment=ext?out.env:out.envIn}
+ R.toneMappingExposure=ext?.9:1.02;cam.near=ext?.3:.1;cam.far=ext?600:400;cam.updateProjectionMatrix();ctl.minDistance=ext?2.2:.7;ctl.maxDistance=ext?62:90;ctl.maxPolarAngle=ext?Math.PI*.51:Math.PI;R.shadowMap.needsUpdate=true;$('#sxlab').hidden=ext||!showLab;
+ $('.sxstage').classList.toggle('day',ext);const b=$('#sxextbtn');b.classList.toggle('on',ext);b.setAttribute('aria-pressed',ext);$('#sxlabbtn').disabled=$('#sxflowbtn').disabled=ext}
+async function setExt(on,stay){if(!scene||on===ext)return;const m=$('#sxload');if(on&&!out){m.textContent='Rolling the aircraft out…';m.hidden=false;ext=true;$('#sxextbtn').classList.add('on');await outside();m.hidden=true;if(!ext)return}
+ ext=on;look();if(!stay){const v=ext?(showDim?[fit(DV.out),DV.out[1]]:extHome()):showDim?[fit(DV.in),DV.in[1]]:(()=>{const q=VIEW[cur.id]||[[22,16,20],[0,1.8,-6]];return[fit(q),q[1]]})();if(ext){cam.position.set(...v[0]);ctl.target.set(...v[1]);tgt=null}else fly(v[0],v[1])}}
+const DG=-1.6,DIMS=[
+ {n:'Length',m:'32.83 m',f:'107 ft 9 in',a:[7.6,DG,9.07],b:[7.6,DG,-23.72],e:[[[0,-.1,9.07],[0,DG,9.07],[8.1,DG,9.07]],[[0,6.4,-23.72],[0,DG,-23.72],[8.1,DG,-23.72]]]},
+ {n:'Wing span',m:'28.42 m',f:'93 ft 3 in',k:[.3,.7,.22,.78,.4,.6,.5,.15,.85],a:[-14.21,5.2,-5.9],b:[14.21,5.2,-5.9],e:[[[-14.21,2.85,-5.9],[-14.21,5.5,-5.9]],[[14.21,2.85,-5.9],[14.21,5.5,-5.9]]]},
+ {n:'Height',m:'8.34 m',f:'27 ft 4 in',a:[6.3,DG,-21.3],b:[6.3,6.74,-21.3],e:[[[0,6.74,-21.3],[6.7,6.74,-21.3]],[[5.8,DG,-21.3],[6.7,DG,-21.3]]]},
+ {n:'Propeller',m:'4.12 m',f:'13 ft 6 in',a:[7.3,.04,-1.95],b:[7.3,4.16,-1.95],e:[[[4.6,.04,-1.95],[7.6,.04,-1.95]],[[4.6,4.16,-1.95],[7.6,4.16,-1.95]]]},
+ {n:'Tailplane',m:'9.27 m',f:'30 ft 5 in',a:[-4.625,7.5,-22.4],b:[4.625,7.5,-22.4],e:[[[-4.625,6.45,-22.4],[-4.625,7.75,-22.4]],[[4.625,6.45,-22.4],[4.625,7.75,-22.4]]]},
+ {n:'Nose to main wheels',m:'13.94 m',f:'45 ft 9 in',a:[0,DG,7.24],b:[0,DG,-6.8],e:[[[-.5,DG,7.24],[.5,DG,7.24]],[[-.5,DG,-6.8],[4.2,DG,-6.8]]]},
+ {n:'Wheel track',m:'8.80 m',f:'28 ft 10 in',a:[-4.6,DG,-5.2],b:[4.6,DG,-5.2],e:[[[-4.6,DG,-6.6],[-4.6,DG,-4.9]],[[4.6,DG,-6.6],[4.6,DG,-4.9]]]}];
+/* propellers: they run up and slow down smoothly, inside view and outside view together */
+let propOn=store.get('sxprop',false),propV=0,propA=0,propF=0;
+function setProp(on){propOn=on;store.set('sxprop',on);const b=$('#sxpropbtn');b.textContent=on?'Stop propellers':'Rotate propellers';b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+function turnProps(dt){propV+=((propOn?7.5:0)-propV)*(1-Math.pow(propOn?.25:.06,dt));if(!propOn&&propV<.12)propV=0;if(!propV)return;propA=(propA+propV*dt)%(Math.PI*2);const f=p=>p.rotation.z=propA;shell.userData.props.forEach(f);if(real)real.userData.props.forEach(f);parts.forEach(g=>g.userData.turn&&g.userData.turn.forEach(f));if(ext&&(++propF%2))R.shadowMap.needsUpdate=true}
+function setDim(on){showDim=on;store.set('sxdim',on);const b=$('#sxdimbtn'),box=$('#sxdim');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);box.hidden=!on;if(on&&!box.firstChild)box.innerHTML=DIMS.map(d=>`<div>${d.n} <b>${d.m}</b><small>${d.f}</small></div>`).join('')}
+/* camera space first, so a line that runs behind the eye is cut cleanly */
+function seg(a,b,w,h){const A=new THREE.Vector3(...a).applyMatrix4(cam.matrixWorldInverse),B=new THREE.Vector3(...b).applyMatrix4(cam.matrixWorldInverse),z=-.35;if(A.z>z&&B.z>z)return null;if(A.z>z)A.lerp(B,(z-A.z)/(B.z-A.z));else if(B.z>z)B.lerp(A,(z-B.z)/(A.z-B.z));return[A,B].map(v=>{v.applyMatrix4(cam.projectionMatrix);return[(v.x+1)/2*w,(1-v.y)/2*h]})}
+function dimPlace(){dimU=[];dimQ=[];if(!showDim)return;const box=$('#sxdim'),w=box.clientWidth,h=box.clientHeight,low=h-($('.sxviews').offsetHeight+18);cam.updateMatrixWorld();
+ /* lines stand on the side you look from; seen square from the side, the length line moves in under the aircraft */
+ const cx=cam.position.x-ctl.target.x,cz=cam.position.z-ctl.target.z,S=cx<0?-1:1,sq=Math.abs(cx)>Math.hypot(cx,cz)*.93;
+ DIMS.map(D=>{const k=D.n==='Length'&&sq?.2:1,f=v=>[v[0]*(D.n==='Nose to main wheels'||D.n==='Wheel track'||D.n==='Wing span'||D.n==='Tailplane'?1:S*k),v[1],v[2]];return{D,n:D.n,k:D.k,a:f(D.a),b:f(D.b),e:D.e.map(r=>r.map(f)),w:D.w,h:D.h}}).forEach((d,i)=>{const el=box.children[i],q=seg(d.a,d.b,w,h),x=[];for(const r of d.e)for(let j=1;j<r.length;j++){const t=seg(r[j-1],r[j],w,h);t&&x.push(t)}
+  const L=q?Math.hypot(q[1][0]-q[0][0],q[1][1]-q[0][1]):0;const A=new THREE.Vector3(...d.a),B=new THREE.Vector3(...d.b),full=A.distanceTo(B)*h/2/Math.tan(cam.fov*Math.PI/360)/Math.max(1,A.clone().add(B).multiplyScalar(.5).distanceTo(cam.position));if(L<30||L<full*.24){el.style.visibility='hidden';return}
+  const bw=d.w||(d.D.w=el.offsetWidth),bh=d.h||(d.D.h=el.offsetHeight);let ok=null;for(const k of d.k||[.5,.38,.62,.26,.74,.16,.84]){const X0=q[0][0]+(q[1][0]-q[0][0])*k-bw/2,X=Math.max(5,Math.min(w-bw-5,X0)),Y=q[0][1]+(q[1][1]-q[0][1])*k-bh/2;if(Math.abs(X-X0)>bw*.6||Y<4||Y+bh>low)continue;if(X+bw>w-66&&Y<170)continue;if(dimU.some(u=>X<u[0]+u[2]+5&&X+bw+5>u[0]&&Y<u[1]+u[3]+4&&Y+bh+4>u[1]))continue;ok=[X,Y];break}
+  if(!ok&&i>2){el.style.visibility='hidden';return}
+  dimQ.push([q,x,L]);if(!ok){el.style.visibility='hidden';return}el.style.visibility='';el.style.transform=`translate(${Math.round(ok[0])}px,${Math.round(ok[1])}px)`;dimU.push([ok[0],ok[1],bw,bh])})}
+function dimDraw(){if(!dimQ.length||!wire)return;const c=wire.getContext('2d');c.lineCap='round';for(const pass of[0,1]){for(const[q,x,L]of dimQ){c.strokeStyle=pass?'#ffd35c':'rgba(3,8,16,.62)';c.beginPath();for(const t of x){c.moveTo(...t[0]);c.lineTo(...t[1])}c.lineWidth=pass?1:2.6;c.globalAlpha=pass?.8:.6;c.stroke();c.globalAlpha=1;
+  c.lineWidth=pass?2:4.2;c.beginPath();c.moveTo(...q[0]);c.lineTo(...q[1]);const ux=(q[1][0]-q[0][0])/L,uy=(q[1][1]-q[0][1])/L,k=Math.min(11,L/4);for(const[p,s]of[[q[0],1],[q[1],-1]]){c.moveTo(p[0]+s*(ux*k)-uy*k*.42,p[1]+s*(uy*k)+ux*k*.42);c.lineTo(p[0],p[1]);c.lineTo(p[0]+s*(ux*k)+uy*k*.42,p[1]+s*(uy*k)-ux*k*.42)}c.stroke()}}}
+function labelsDom(){const box=$('#sxlab');box.innerHTML=labels.map(l=>`<button class="sxl" data-sxc="${l.id}" style="--c:${l.c}">${esc(l.name)}</button>`).join('');box.hidden=!showLab||ext}
 let wire=null;
-function placeLabels(){const box=$('#sxlab'),w=box.clientWidth,h=box.clientHeight,dp=Math.min(2,devicePixelRatio);if(!wire){wire=document.createElement('canvas');wire.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';box.parentElement.insertBefore(wire,box)}
- if(wire.width!==Math.round(w*dp)||wire.height!==Math.round(h*dp)){wire.width=Math.round(w*dp);wire.height=Math.round(h*dp)}const x2=wire.getContext('2d');x2.setTransform(dp,0,0,dp,0,0);x2.clearRect(0,0,w,h);if(!showLab||!labels.length)return;
- const lk=sel?new Set([sel,...((byId(sel)||{}).links||[])]):null,used=[],els=box.children,bh=24;const L=labels.map((l,i)=>{const v=l.p.clone().project(cam);return{l,el:els[i],px:(v.x+1)/2*w,py:(1-v.y)/2*h,z:v.z}});
+function placeLabels(){const box=$('#sxlab'),w=box.parentElement.clientWidth,h=box.parentElement.clientHeight,dp=Math.min(2,devicePixelRatio);if(!wire){wire=document.createElement('canvas');wire.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';box.parentElement.insertBefore(wire,box)}
+ if(wire.width!==Math.round(w*dp)||wire.height!==Math.round(h*dp)){wire.width=Math.round(w*dp);wire.height=Math.round(h*dp)}const x2=wire.getContext('2d');x2.setTransform(dp,0,0,dp,0,0);x2.clearRect(0,0,w,h);if(!showLab||ext||!labels.length)return;
+ const lk=sel?new Set([sel,...((byId(sel)||{}).links||[])]):null,used=dimU.flatMap(u=>{const r=[];for(let y=0;y<u[3];y+=24)r.push([u[0],u[1]+Math.min(y,u[3]-24),u[2]]);return r}),els=box.children,bh=24;const L=labels.map((l,i)=>{const v=l.p.clone().project(cam);return{l,el:els[i],px:(v.x+1)/2*w,py:(1-v.y)/2*h,z:v.z}});
  L.forEach(o=>{if(!o.el)return;const hide=o.z>1||(lk&&!lk.has(o.l.id))||o.px<-20||o.px>w+20||o.py<-20||o.py>h+20;o.show=!hide;if(hide)o.el.style.display='none'});
  L.filter(o=>o.show&&o.el).sort((a,b)=>(b.l.id===sel)-(a.l.id===sel)||a.py-b.py).forEach(o=>{const el=o.el;el.style.display='';const bw=el.offsetWidth||90;const right=o.px<w*.5;let best=null;
   for(const s of right?[1,-1]:[-1,1]){for(let t=0;t<26;t++){const y=o.py-12+(t%2?1:-1)*Math.ceil(t/2)*13,x=s>0?o.px+26:o.px-26-bw;if(x<4||x+bw>w-4||y<4||y+bh>h-52)continue;if(used.some(u=>x<u[0]+u[2]+4&&x+bw+4>u[0]&&y<u[1]+bh&&y+bh>u[1]))continue;const c=Math.abs(y+12-o.py)+(s===(right?1:-1)?0:14);if(!best||c<best[0])best=[c,x,y,s];break}}
   if(!best||best[0]>150){el.style.display='none';x2.fillStyle=o.l.c;x2.beginPath();x2.arc(o.px,o.py,3.2,0,7);x2.fill();return}
   const[,x,y,s]=best;used.push([x,y,bw]);el.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`;el.classList.toggle('on',sel===o.l.id);
   const ex=s>0?x:x+bw;x2.strokeStyle=o.l.c;x2.globalAlpha=.75;x2.lineWidth=1.2;x2.beginPath();x2.moveTo(o.px,o.py);x2.lineTo(ex-s*10,y+12);x2.lineTo(ex,y+12);x2.stroke();x2.globalAlpha=1;x2.fillStyle=o.l.c;x2.beginPath();x2.arc(o.px,o.py,2.8,0,7);x2.fill()})}
-function loop(){if(!running)return;requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta());
- if(tgt){cam.position.lerp(tgt.p,.08);ctl.target.lerp(tgt.t,.08);if(cam.position.distanceTo(tgt.p)<.05)tgt=null}
- ctl.update();const t=clock.elapsedTime;
+function loop(id){if(!running||id!==loopId)return;requestAnimationFrame(()=>loop(id));const dt=Math.min(.05,clock.getDelta());
+ if(tgt){const k=1-Math.pow(.92,Math.min(12,Math.max(1,(performance.now()-(loop.t||0))/16.7)));cam.position.lerp(tgt.p,k);ctl.target.lerp(tgt.t,k);if(cam.position.distanceTo(tgt.p)<.05)tgt=null}
+ loop.t=performance.now();ctl.update();const t=clock.elapsedTime;
  for(const f of flows){f.tx.offset.x-=showFlow?dt*1.5*f.k:0;f.m.emissiveMap&&(f.m.emissiveIntensity=showFlow?1.1:.12)}
- for(const[m,w]of spins)m.rotation.z+=w*dt*.55;if(cur&&(cur.id==='eng'||cur.id==='ice'))shell.userData.props.forEach(p=>p.rotation.z+=(cur.id==='eng'?1.2:0)*dt);
+ for(const[m,w]of spins)m.rotation.z+=w*dt*.55;turnProps(Math.min(.3,(performance.now()-(turnProps.t||0))/1e3));turnProps.t=performance.now();
+ if(ext&&out){R.render(scene,cam);dimPlace();placeLabels();dimDraw();return}
  const on=!!sel;shell.userData.ghost.forEach((g,i)=>{g.uniforms.b.value+=((on?.26:[.62,.42,.4][i])-g.uniforms.b.value)*.1});
  const pu=.5+.5*Math.sin(t*4.5);parts.forEach(g=>{const s=g.userData.id===sel;if(s===!!g.userData.hot&&!s)return;g.userData.hot=s;g.userData.mats.forEach(m=>{if(!m.userData.base)m.userData.base={e:m.emissive.clone(),i:m.emissiveIntensity};if(s&&!g.userData.own){}});
   g.traverse(o=>{if(!o.isMesh)return;if(s){if(!o.userData.m0){o.userData.m0=o.material;const c=byId(g.userData.id);o.material=o.material.clone();if(!(o.userData.m0.emissiveIntensity>.1&&o.userData.m0.emissive.getHex())){o.material.emissive=new THREE.Color((c&&(c.c||c.sys.color))||'#3fb6ff').convertSRGBToLinear();o.userData.hi=1}}
     if(o.userData.hi)o.material.emissiveIntensity=.05+.17*pu;else o.material.emissiveIntensity=o.userData.m0.emissiveIntensity*(1+.7*pu)}else if(o.userData.m0){o.material.dispose();o.material=o.userData.m0;o.userData.m0=null;o.userData.hi=0}})});
- R.render(scene,cam);placeLabels()}
+ R.render(scene,cam);dimPlace();placeLabels();dimDraw()}
 /* ---------- cards ---------- */
 const sysInfo=id=>(Q.C&&Q.C.systems||[]).find(s=>s.id===id);
 function chips(){$('#sxtabs').innerHTML=D.map(s=>`<button class="sxt ${cur&&s.id===cur.id?'on':''}" data-sxs="${s.id}" style="--c:${s.color}">${Q4Look.icon(s.id)}${esc(s.name)}</button>`).join('')}
@@ -2750,7 +2800,7 @@ function sheetSys(){const s=cur,info=sysInfo(s.id);const grp={};s.comps.forEach(
  <h4>AOM figures</h4><div class="sxfigs">${figs(s)}</div>
  <div class="sxacts">${s.qrh?`<button class="btn sm" data-sxqrh="${s.qrh}">QRH non-normals – ${esc(s.name)}</button>`:''}<button class="btn sm" data-aom="${s.pdf}">AOM ${esc(s.ch)} text</button></div>
  <p class="sxnote">Text from the AOM ${esc(s.ch)} with references. 3D parts are drawn for training from the AOM descriptions and figures. Positions show the right zone, not exact stations.</p>`;$('#sxcard').scrollTop=0}
-function openComp(id){const c=byId(id);if(!c)return;if(c.sys!==cur){show(c.sys.id)}sel=id;const s=c.sys;focus(c);
+function openComp(id){const c=byId(id);if(!c)return;if(c.sys!==cur){show(c.sys.id)}if(ext)setExt(false,true);sel=id;const s=c.sys;focus(c);
  const lk=(c.links||[]).map(byId).filter(Boolean);const lim=(c.lim||[]);
  $('#sxcard').innerHTML=`<button class="sxback" data-sxback>‹ ${esc(s.name)}</button><div class="sxh"><span class="sxb" style="--c:${c.c||s.color}">${esc(s.short)}</span><span class="mono dim">AOM ${esc(c.ref||s.ch)}</span></div><h2>${esc(c.name)}</h2>
  <p class="sxloc"><span>Location</span>${esc(c.loc||'')}</p>
@@ -2765,18 +2815,24 @@ function search(q){q=q.trim().toLowerCase();const box=$('#sxres');if(!q){box.hid
  const r=ALL().filter(c=>(c.name+' '+c.loc+' '+(c.cas||[]).join(' ')+' '+(c.desc||[]).join(' ')).toLowerCase().includes(q)).slice(0,12);
  box.hidden=false;box.innerHTML=r.length?r.map(c=>`<button data-sxc="${c.id}"><i style="background:${c.c||c.sys.color}"></i>${esc(c.name)}<small>${esc(c.sys.short)}</small></button>`).join(''):'<p class="dim">No part found.</p>'}
 document.addEventListener('click',e=>{if(!e.target.closest('#v-sysx'))return;let b;
- if(b=e.target.closest('[data-sxs]')){show(b.dataset.sxs);return}
- if(b=e.target.closest('[data-sxc]')){$('#sxres').hidden=true;openComp(b.dataset.sxc);return}
+ if(b=e.target.closest('[data-sxs]')){Q.sysx.sys(b.dataset.sxs);return}
+ if(b=e.target.closest('[data-sxc]')){$('#sxres').hidden=true;Q.sysx.open(b.dataset.sxc);return}
  if(e.target.closest('[data-sxback]')){sel=null;sheetSys();return}
  if(b=e.target.closest('[data-aom]')){Q.openPage('aom',+b.dataset.aom);return}
  if(b=e.target.closest('[data-sxqrh]')){if(Q.qrhChapter)Q.qrhChapter(b.dataset.sxqrh);else Q.go('qrh');return}
- if(b=e.target.closest('[data-sxz]')){const k=b.dataset.sxz;if(k==='home'){const v=VIEW[cur&&cur.id]||[[22,16,20],[0,1.8,-6]];sel=null;sheetSys();fly(fit(v),v[1])}else{const d=cam.position.clone().sub(ctl.target);d.multiplyScalar(k==='in'?.75:1.33);cam.position.copy(ctl.target.clone().add(d))}return}
- if(b=e.target.closest('[data-sxv]')){const v={top:[[0,48,-6.5],[0,0,-6.5]],side:[[34,3,-6],[0,1.5,-6]],front:[[0,4,34],[0,2,-6]],rear:[[6,10,-46],[0,2,-6]]}[b.dataset.sxv];if(v)fly(v[0],v[1]);return}
+ if(b=e.target.closest('[data-sxz]')){const k=b.dataset.sxz;if(k==='home'&&(ext||showDim)){const v=showDim?[fit(ext?DV.out:DV.in),(ext?DV.out:DV.in)[1]]:extHome();fly(v[0],v[1])}else if(k==='home'){const v=VIEW[cur&&cur.id]||[[22,16,20],[0,1.8,-6]];sel=null;sheetSys();fly(fit(v),v[1])}else{const d=cam.position.clone().sub(ctl.target);d.multiplyScalar(k==='in'?.75:1.33);cam.position.copy(ctl.target.clone().add(d))}return}
+ if(b=e.target.closest('[data-sxv]')){const v={top:[[0,48,-6.5],[0,0,-6.5]],side:[[34,3,-6],[0,1.5,-6]],front:[[0,4,34],[0,2,-6]],rear:[[6,10,-46],[0,2,-6]]}[b.dataset.sxv];if(v){const wide=ext||showDim;if(wide&&b.dataset.sxv==='top')v[0]=[0,43,-6.4];if(wide&&b.dataset.sxv==='rear')v[0]=[5,9,-44];if(wide&&cam.aspect<1.1)fly(fit(v).map((x,i)=>i===1&&b.dataset.sxv!=='top'?v[0][1]:x),v[1]);else fly(v[0],v[1])}return}
+ if(e.target.id==='sxextbtn'){setExt(!ext);return}
+ if(e.target.id==='sxpropbtn'){setProp(!propOn);return}
+ if(e.target.id==='sxdimbtn'){if(!scene)return;setDim(!showDim);const lab=x=>{showLab=x;$('#sxlab').hidden=ext||!x;$('#sxlabbtn').classList.toggle('on',x)};if(!showDim){if(setDim.lab)lab(true);setDim.lab=0;if(!ext){const q=VIEW[cur.id]||[[22,16,20],[0,1.8,-6]];fly(fit(q),q[1])}else{const v=extHome();fly(v[0],v[1])}}if(showDim){if(showLab&&!sel){setDim.lab=1;lab(false)}sel=null;const v=ext?DV.out:DV.in;fly(fit(v),v[1])}return}
  if(e.target.id==='sxlabbtn'){showLab=!showLab;store.set('sxlab',showLab);$('#sxlab').hidden=!showLab;e.target.classList.toggle('on',showLab);return}
  if(e.target.id==='sxflowbtn'){showFlow=!showFlow;store.set('sxflow',showFlow);e.target.classList.toggle('on',showFlow);return}
  if(e.target.id==='sxsheet'){$('#v-sysx').classList.toggle('sxmax');setTimeout(resize,50)}});
 document.addEventListener('input',e=>{if(e.target.id==='sxq')search(e.target.value)});
-Q.sysx={async show(){running=true;await build();if(!R)return;loop();resize();if(!cur)show(store.get('sxsys','hyd'));$('#sxlabbtn').classList.toggle('on',showLab);$('#sxflowbtn').classList.toggle('on',showFlow)},hide(){running=false},open:openComp,sys:show};
+const pick0=id=>{cur=D.find(x=>x.id===id)||D[0];chips();sheetSys()};
+/* after sign-in, in quiet moments: fetch the 3D files, build the aircraft, then its paint */
+{const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:2500}):setTimeout(f,60);let n=0;const w=setInterval(()=>{if(!document.querySelector('#home2 .h2tile')){if(++n>2400)clearInterval(w);return}clearInterval(w);setTimeout(()=>files().then(()=>idle(()=>{Q4R.geos();idle(()=>build().then(()=>{if(!R)return;idle(()=>{try{R.compile(scene,cam)}catch(e){}['fus','fusb','wing','wingb','nac','nacb','fin','title','sky','apron'].forEach(k=>Q4R.tex(k))})}))})).catch(()=>{}),500)},400)}
+Q.sysx={async show(){running=true;if(!cur)pick0(store.get('sxsys','hyd'));await build();if(!R||!running)return;loop(++loopId);resize();if(!sysG)show(cur.id);setDim(showDim);if(showDim&&showLab&&!setDim.lab){setDim.lab=1;showLab=false;$('#sxlab').hidden=true;$('#sxlabbtn').classList.remove('on')}setProp(propOn);if(out)look();$('#sxlabbtn').classList.toggle('on',showLab);$('#sxflowbtn').classList.toggle('on',showFlow)},hide(){running=false},open:async id=>{if(!scene){const c=byId(id);if(c)pick0(c.sys.id);await build();if(!R)return}openComp(id)},sys:async id=>{if(!scene){pick0(id);await build();if(!R)return}show(id)}};
 }
 
 {
@@ -3390,7 +3446,7 @@ Q.ck2={_:{H,TABS,OFF,MY,overlay,cwpOverlay,tapLocal,stepLever,snap,fire,startY,l
    top (switch positions, lights, levers, live screens) from the same systems model as the 2D panels. The camera moves
    to each control a procedure step needs; taps and lever drags work directly on the 3D panels. */
 const Q=window.Q4,{$,$$,esc,store}=Q;
-const need=src=>new Promise((res,rej)=>{if(src.includes('three.min')&&window.THREE)return res();if(src.includes('real3d')&&window.Q4R)return res();if(src.includes('sys3d')&&window.Q4R&&Q4R.part)return res();const s=document.createElement('script');if(window.Q4EMB){try{s.textContent=Q4EMB.text(src);document.head.appendChild(s);return res()}catch(e){return rej(e)}}s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+const need=src=>{const L=window.Q4ND=window.Q4ND||{};return L[src]||(L[src]=new Promise((res,rej)=>{if(src.includes('three.min')&&window.THREE)return res();if(src.includes('real3d')&&window.Q4R)return res();if(src.includes('sys3d')&&window.Q4R&&Q4R.part)return res();const s=document.createElement('script');if(window.Q4EMB){try{s.textContent=Q4EMB.text(src);document.head.appendChild(s);return res()}catch(e){return rej(e)}}s.async=false;s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)}).catch(e=>{delete L[src];throw e}))};
 const C2=()=>Q.ck2&&Q.ck2._;
 const IMGSRC=n=>window.Q4EMB&&Q4EMB.bin?Q4EMB.bin('ck-'+n,n.endsWith('.png')?'image/png':'image/webp'):'ck-'+n;
 let R,scene,cam,host,built=false,building=null,S=null,onCtl=null,panels={},sprites={},need3=true,anim=null,hl=null,hlT=0,auto=store.get('ck3auto',true),raf=0,dirty=true,lastScreens=0,busyTex={};
@@ -4151,8 +4207,8 @@ const VIEWS={
  fd:{Captain:{p:[0.42,0.86,6.12],yaw:0,pitch:-14},'First officer':{p:[-0.42,0.86,6.12],yaw:0,pitch:-14},Overhead:{p:[0,0.65,6.15],yaw:0,pitch:62},Pedestal:{p:[0,0.95,6.05],yaw:0,pitch:-48},'Captain side':{p:[0.42,0.86,6.12],yaw:55,pitch:-30}},
  cab:{'Forward':{p:[0,0.62,3.2],yaw:180,pitch:-4},'Mid cabin':{p:[0,0.62,-6],yaw:180,pitch:-4},'Aft, looking forward':{p:[0,0.62,-15],yaw:0,pitch:-4}}};
 let real=null,R,scene,cam,ctl,model,props=[],clock,mode='ext',raf=0,spin=store.get('acspin',1),labels=store.get('aclab',true),look={yaw:0,pitch:0},fov=60,booted=false,frame=0,sel=null;
-const need=src=>new Promise((res,rej)=>{if(src.includes('GLTFLoader')&&THREE.GLTFLoader)return res();if(src.includes('Orbit')&&THREE.OrbitControls)return res();if(src.includes('RoomEnv')&&THREE.RoomEnvironment)return res();if(src.includes('three.min')&&window.THREE)return res();if(src.includes('real3d')&&window.Q4R)return res();if(src.includes('sys3d')&&window.Q4R&&Q4R.part)return res();
- const s=document.createElement('script');if(window.Q4EMB){try{s.textContent=Q4EMB.text(src);document.head.appendChild(s);return res()}catch(e){return rej(e)}}s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+const need=src=>{const L=window.Q4ND=window.Q4ND||{};return L[src]||(L[src]=new Promise((res,rej)=>{if(src.includes('GLTFLoader')&&window.THREE&&THREE.GLTFLoader)return res();if(src.includes('Orbit')&&window.THREE&&THREE.OrbitControls)return res();if(src.includes('RoomEnv')&&window.THREE&&THREE.RoomEnvironment)return res();if(src.includes('three.min')&&window.THREE)return res();if(src.includes('real3d')&&window.Q4R)return res();if(src.includes('sys3d')&&window.Q4R&&Q4R.part)return res();
+ const s=document.createElement('script');if(window.Q4EMB){try{s.textContent=Q4EMB.text(src);document.head.appendChild(s);return res()}catch(e){return rej(e)}}s.async=false;s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)}).catch(e=>{delete L[src];throw e}))};
 const glbUrl=()=>window.Q4EMB&&Q4EMB.bin?Q4EMB.bin('vendor-q400.glb','model/gltf-binary'):'vendor-q400.glb';
 function skyTex(){const c=document.createElement('canvas');c.width=4;c.height=256;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#5d86b0');gr.addColorStop(.55,'#b9cfe1');gr.addColorStop(.56,'#9aa3a8');gr.addColorStop(1,'#5b6166');g.fillStyle=gr;g.fillRect(0,0,4,256);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
 function groundTex(){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');const gr=g.createRadialGradient(256,256,20,256,256,256);gr.addColorStop(0,'rgba(40,44,48,.55)');gr.addColorStop(.35,'rgba(70,76,82,.35)');gr.addColorStop(1,'rgba(70,76,82,0)');g.fillStyle=gr;g.fillRect(0,0,512,512);return new THREE.CanvasTexture(c)}

@@ -10,7 +10,7 @@ function tab(rows){const n=rows.length,k=rows[0].length-1,X=rows.map(r=>-r[0]),M
  return z=>{const x=cl(-z,X[0],X[n-1]);let i=0;while(i<n-2&&x>X[i+1])i++;const h=X[i+1]-X[i],t=(x-X[i])/h,t2=t*t,t3=t2*t;return M.map(({y,m})=>(2*t3-3*t2+1)*y[i]+(t3-2*t2+t)*h*m[i]+(-2*t3+3*t2)*y[i+1]+(t3-t2)*h*m[i+1])}}
 /* ---------- geometry helpers ---------- */
 function G(p,uv,ix){const g=new(T().BufferGeometry)(),B=T().Float32BufferAttribute;g.setAttribute('position',new B(p,3));g.setAttribute('uv',new B(uv,2));g.setIndex(ix);g.computeVertexNormals();return soft(g)}
-function soft(g,c=.35){const p=g.attributes.position.array,n=g.attributes.normal.array,m=new Map();for(let i=0;i<p.length;i+=3){const k=Math.round(p[i]*2e3)+'_'+Math.round(p[i+1]*2e3)+'_'+Math.round(p[i+2]*2e3);(m.get(k)||m.set(k,[]).get(k)).push(i)}
+function soft(g,c=.35){const p=g.attributes.position.array,n=g.attributes.normal.array,m=new Map();for(let i=0;i<p.length;i+=3){const k=(Math.round(p[i]*2e3)+6e4)*2.5e10+(Math.round(p[i+1]*2e3)+6e4)*2e5+Math.round(p[i+2]*2e3)+6e4,q=m.get(k);q?q.push(i):m.set(k,[i])}
  const o=n.slice();for(const v of m.values())if(v.length>1)for(const a of v){let x=0,y=0,z=0;for(const b of v)if(n[a]*n[b]+n[a+1]*n[b+1]+n[a+2]*n[b+2]>c){x+=n[b];y+=n[b+1];z+=n[b+2]}const l=Math.hypot(x,y,z)||1;o[a]=x/l;o[a+1]=y/l;o[a+2]=z/l}g.attributes.normal.array.set(o);return g}
 function grid(nu,nv,f,flip){const p=[],uv=[],ix=[];for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const r=f(i/(nu-1),j/(nv-1),i,j);p.push(r[0],r[1],r[2]);uv.push(r[3]||0,r[4]||0)}
  for(let i=0;i<nu-1;i++)for(let j=0;j<nv-1;j++){const a=i*nv+j,b=a+1,c=a+nv,d=c+1;flip?ix.push(a,b,c,b,d,c):ix.push(a,c,b,b,c,d)}return G(p,uv,ix)}
