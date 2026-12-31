@@ -74,34 +74,42 @@ const KY=y=>y<2.2?y:2.2+(y-2.2)*1.17; /* fin height matched to 8.34 m overall */
 const FY0=2.0,FY1=6.36,fin=s=>{const k=(s-2.2)/4.16;return{v:1,o:[0,s,lerp(-18.12,-20.40,k)],c:lerp(3.93,2.93,k),t:lerp(.095,.095,k)}};
 const stab=x=>{const k=x/4.62,tip=x>4.48?Math.sqrt(Math.max(.05,1-((x-4.48)/.15)**2)):1,l=lerp(-21.05,-21.85,k)-(1-tip)*.2;return{o:[x,6.44,l],c:l-lerp(-23.40,-23.33,k),t:.1*(.4+.6*tip)}};
 /* ---------- nacelle ---------- */
-const NT=[[-2.43,2.58,1.60,.485,1],[-2.62,2.62,1.36,.51,.92],[-2.95,2.66,1.12,.53,.80],[-3.6,2.71,1.0,.545,.66],[-4.6,2.76,.89,.55,.55],[-5.6,2.81,.82,.55,.5],[-6.8,2.80,.78,.55,.48],[-7.6,2.70,.765,.545,.48],[-8.4,2.46,.765,.50,.5],[-9.1,2.16,.775,.42,.52],[-9.45,1.96,.785,.36,.55],[-9.85,1.56,.80,.27,.6],[-10.12,1.24,.83,.19,.65],[-10.26,1.10,.88,.12,.7],[-10.3,1.0,.97,.004,1]];
+const NT=[[-2.43,2.58,1.62,.485,1],[-2.62,2.63,1.59,.51,.95],[-2.95,2.68,1.56,.53,.90],[-3.35,2.72,1.52,.54,.85],[-3.6,2.735,1.40,.545,.78],[-3.95,2.755,1.14,.55,.66],[-4.35,2.775,.965,.55,.58],[-4.8,2.79,.875,.55,.54],[-5.6,2.82,.82,.55,.5],[-6.8,2.82,.78,.55,.48],[-7.6,2.80,.77,.545,.48],[-8.6,2.77,.80,.50,.5],[-9.2,2.76,.87,.41,.53],[-9.7,2.72,.96,.325,.57],[-10.1,2.68,1.06,.245,.6],[-10.3,2.66,1.13,.195,.62]];
+let cutT;const cutY=z=>z>-8.86?9:(cutT=cutT||tab([[-8.86,2.775],[-8.89,2.69],[-8.96,2.52],[-9.07,2.35],[-9.24,2.20],[-9.5,2.06],[-9.85,1.90],[-10.3,1.69]]))(z)[0];
 let nac;function N(z,a){nac=nac||tab(NT);const[t,b,w,q]=nac(z),s=Math.sin(a),k=Math.cos(a),c=Math.max(t-w,(t+b)/2),u=lerp(1,.66,S(-2.8,-6,z));return[4.6+w*Math.sign(s)*Math.abs(s)**(k<0?q:u),c+(k>0?t-c:c-b)*Math.sign(k)*Math.abs(k)**(k<0?lerp(1,.8,S(-2.6,-4,z)):lerp(1,.86,S(-2.8,-6,z))),z]}
+/* point on the side of a nacelle at height y; sd +1 = left side of that engine */
+function nAng(z,y){let a=0,b=PI;for(let i=0;i<34;i++){const m=(a+b)/2;N(z,m)[1]>y?a=m:b=m}return(a+b)/2}
+function nPt(z,y,sd,o=0){const a=nAng(z,y),p=N(z,a),e=.02,q=N(z,Math.min(PI,a+e)),r=N(z,Math.max(0,a-e));let ny=-(q[0]-r[0]),nx=q[1]-r[1];const l=Math.hypot(nx,ny)||1;nx=-nx/l;ny=-ny/l;if(nx<0){nx=-nx;ny=-ny}return[4.6+sd*(p[0]-4.6+nx*o),p[1]+ny*o,z]}
+/* oval with straight sides, for the air intake */
+function race(a,w,h){const L=w-h,P=2*PI*h+4*L;let d=((a+PI)/(2*PI))*P;const q=PI*h/2;/* from the bottom centre, round by the left (-x) */
+ if(d<L)return[-d,-h];d-=L;if(d<2*q){const t=d/h;return[-L-h*Math.sin(t),-h*Math.cos(t)]}d-=2*q;if(d<2*L)return[-L+d,h];d-=2*L;if(d<2*q){const t=d/h;return[L+h*Math.sin(t),h*Math.cos(t)]}d-=2*q;return[L-d,-h]}
+const pair=g=>{const h=g.clone();h.translate(-9.2,0,0);return merge([g,h])};
 /* ---------- materials ---------- */
 let tx={},mats=null;
 function tex(n){if(tx[n])return tx[n];const t=new(T().TextureLoader)().load(url('vendor-real-'+n+'.webp','image/webp'),()=>{(t.on||[]).forEach(f=>f())});t.on=[];t.encoding=/b$/.test(n)?T().LinearEncoding:T().sRGBEncoding;t.anisotropy=8;return tx[n]=t}
 function M(){if(mats)return mats;const lin=m=>{if(!m.map)m.color.convertSRGBToLinear();m.emissive.convertSRGBToLinear();return m},P=o=>lin(new(T().MeshPhysicalMaterial)(Object.assign({roughness:.42,metalness:0,clearcoat:.7,clearcoatRoughness:.1},o))),D=o=>lin(new(T().MeshStandardMaterial)(o));
- return mats={fus:P({color:0xdadcdf,map:tex('fus'),bumpMap:tex('fusb'),bumpScale:.006}),wing:P({color:0xd4d8dc,map:tex('wing'),bumpMap:tex('wingb'),bumpScale:.005,roughness:.5,clearcoat:.35}),nac:P({color:0xdadcdf,map:tex('nac'),bumpMap:tex('nacb'),bumpScale:.006}),fin:P({map:tex('fin')}),dec:P({map:tex('title'),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),grey:P({color:0xd6dade,roughness:.5,clearcoat:.3}),sheet:P({color:0xdfe2e5,roughness:.5,clearcoat:.3}),spoil:P({color:0xcdd3d9,roughness:.5,clearcoat:.3}),navy:P({color:0x0e264e}),
+ return mats={fus:P({color:0xdadcdf,map:tex('fus'),bumpMap:tex('fusb'),bumpScale:.010}),wing:P({color:0xd4d8dc,map:tex('wing'),bumpMap:tex('wingb'),bumpScale:.005,roughness:.5,clearcoat:.35}),chin:P({color:0xdddfe1}),nac:P({color:0xdadcdf,map:tex('nac'),bumpMap:tex('nacb'),bumpScale:.009}),fin:P({map:tex('fin')}),dec:P({map:tex('title'),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),grey:P({color:0xd6dade,roughness:.5,clearcoat:.3}),sheet:P({color:0xdfe2e5,roughness:.5,clearcoat:.3}),spoil:P({color:0xcdd3d9,roughness:.5,clearcoat:.3}),navy:P({color:0x0e264e}),
   boot:D({color:0x26282b,roughness:.62}),seam:D({color:0x50565c,roughness:.9}),wfr:D({color:0x8d949b,roughness:.45,metalness:.35}),glass:P({color:0x0d1216,roughness:.05,metalness:.1,clearcoat:1,clearcoatRoughness:.03}),cab:P({color:0x2c3a45,roughness:.1,metalness:.2,clearcoat:1,clearcoatRoughness:.05}),frame:D({color:0x8f979f,roughness:.38,metalness:.75}),
-  steel:D({color:0xb8bec5,roughness:.3,metalness:.9}),chrome:D({color:0xe8ecef,roughness:.08,metalness:1}),burnt:D({color:0x6d5f55,roughness:.42,metalness:.9,side:2}),dark:D({color:0x08090a,roughness:1,side:2}),tyre:D({color:0x2b2c2d,roughness:.95}),hub:D({color:0xcfd4d8,roughness:.35,metalness:.6}),strut:P({color:0xeceff1,roughness:.4,clearcoat:.5}),brass:D({color:0xb58b45,roughness:.35,metalness:.9}),
-  blade:P({color:0x24262a,roughness:.5,clearcoat:.35}),tip:P({color:0x24262a,roughness:.5,clearcoat:.35}),spin:P({color:0x17191c,roughness:.16,clearcoat:1}),fus2:P({color:0xf0f2f4}),lamp:P({color:0xe6cdb4,roughness:.08,metalness:.35,clearcoat:1}),
+  steel:D({color:0xb8bec5,roughness:.3,metalness:.9}),chrome:D({color:0xe8ecef,roughness:.08,metalness:1}),apu:D({color:0x9a8560,roughness:.34,metalness:.95,side:2}),burnt:D({color:0x4a3d34,roughness:.6,metalness:.75,side:2}),dark:D({color:0x08090a,roughness:1,side:2}),tyre:D({color:0x2b2c2d,roughness:.95}),hub:D({color:0xcfd4d8,roughness:.35,metalness:.6}),strut:P({color:0xeceff1,roughness:.4,clearcoat:.5}),brass:D({color:0xb58b45,roughness:.35,metalness:.9}),
+  blade:P({color:0x24262a,roughness:.5,clearcoat:.35}),tip:P({color:0xe0a21c,roughness:.55,clearcoat:.2}),spin:P({color:0x1d1f22,roughness:.44,clearcoat:.28,clearcoatRoughness:.35}),fus2:P({color:0xf0f2f4}),lamp:P({color:0xe6cdb4,roughness:.08,metalness:.35,clearcoat:1}),
   red:D({color:0xc81f1a,emissive:0xb01008,emissiveIntensity:.5,roughness:.15}),green:D({color:0x12a04a,emissive:0x0a9040,emissiveIntensity:.5,roughness:.15}),lens:P({color:0xf5f8fa,emissive:0xffffff,emissiveIntensity:.35,roughness:.05})}}
 const HOLES=[...Array(12).keys()].map(i=>2.72-.555*i).concat([-4.12,-4.92,-5.68],[...Array(12).keys()].map(i=>-6.36-.522*i));
 /* ---------- landing gear ---------- */
 function wheel(x,y,z,R,w,r){const h=w/2,g={tyre:[],hub:[],steel:[],dark:[]},rn=[];for(let i=0;i<=30;i++){const a=i/30*PI;const c=-Math.cos(a),s=Math.sin(a);let rr=R-.42*(R-r)*(1-Math.sqrt(Math.max(0,1-Math.abs(c)**3.2)));const gx=Math.abs(c);if(gx<.62)for(const q of[0,.28,.55])if(Math.abs(gx-q)<.035)rr-=.012;rn.push([i===0||i===30?r:rr,h*c*(i===0||i===30?.72:1)])}
- g.tyre.push(lat(rn,'x',[x,y,z],56));for(const s of[1,-1]){g.hub.push(lat([[0,h*.36],[r*.32,h*.36],[r*.36,h*.5],[r*.5,h*.42],[r*.80,h*.44],[r*.86,h*.70],[r*1.02,h*.74],[r*1.02,h*.5]].map(q=>[q[0],q[1]*s]),'x',[x,y,z],40));for(let i=0;i<9;i++){const a=i/9*2*PI;g.steel.push(rod([x+s*h*.42,y+Math.cos(a)*r*.63,z+Math.sin(a)*r*.63],[x+s*h*.54,y+Math.cos(a)*r*.63,z+Math.sin(a)*r*.63],r*.055,null,6))}}
+ g.tyre.push(lat(rn,'x',[x,y,z],56));for(const s of[1,-1]){g.hub.push(lat([[0,h*.36],[r*.32,h*.36],[r*.36,h*.5],[r*.5,h*.42],[r*.80,h*.44],[r*.86,h*.70],[r*1.02,h*.74],[r*1.02,h*.5]].map(q=>[q[0],q[1]*s]),'x',[x,y,z],40));for(let i=0;i<9;i++){const a=i/9*2*PI;g.steel.push(rod([x+s*h*.42,y+Math.cos(a)*r*.63,z+Math.sin(a)*r*.63],[x+s*h*.54,y+Math.cos(a)*r*.63,z+Math.sin(a)*r*.63],r*.055,null,6))}for(let i=0;i<18;i++){const a=(i+.5)/18*2*PI;g.dark.push(rod([x+s*h*.425,y+Math.cos(a)*r*.75,z+Math.sin(a)*r*.75],[x+s*h*.448,y+Math.cos(a)*r*.75,z+Math.sin(a)*r*.75],r*.05,null,8))}}
  return g}
 function gears(only){const o=gears0(only);for(const k in o)for(const g of o[k]){if(k==='sheet'||g._d)continue;g._d=1;const p=g.attributes.position.array;let lo=1e9,hi=-1e9;for(let i=1;i<p.length;i+=3){lo=Math.min(lo,p[i]);hi=Math.max(hi,p[i])}
   const main=Math.abs(p[0])>3,A=main?.5:-.46,B=main?-.5:-.84,rigid=hi<(main?-.5:-.80);for(let i=1;i<p.length;i+=3)p[i]-=.25*(rigid?1:S(A,B,p[i]));g.computeVertexNormals&&!/tyre|hub/.test(k)&&soft((g.computeVertexNormals(),g))}return o}
 function gears0(only){const o={tyre:[],hub:[],steel:[],dark:[],sheet:[],strut:[],chrome:[],boot:[],grey:[],lens:[],brass:[]};const add=(g,m)=>{for(const k in g)(o[k]=o[k]||[]).push(...g[k])};const M=[],A=(k,g)=>{o[k].push(g,mir(g))};
  const X=4.6,Z=-6.8,Y=-.965;if(only!=='n'){
  for(const s of[1,-1])for(const d of[1,-1])add(wheel(s*X+d*.235,Y,Z,.395,.25,.19));
- A('strut',rod([X,1.05,Z],[X,-.28,Z],.098,null,24));A('strut',lat([[.098,0],[.122,.01],[.122,.09],[.098,.1]],null,[X,-.31,Z],24));A('strut',lat([[.098,0],[.118,.01],[.118,.07],[.098,.08]],null,[X,.42,Z],24));A('chrome',rod([X,-.3,Z],[X,-.86,Z],.064,null,24));A('strut',rod([X,-.80,Z],[X,-1.04,Z],.085,null,20));A('steel',rod([X-.37,Y,Z],[X+.37,Y,Z],.05,null,16));
+ A('strut',rod([X,.30,Z],[X,-.28,Z],.098,null,24));for(const d of[1,-1]){A('strut',rod([X+d*.03,.22,Z],[X+d*.27,1.10,Z],.075,.06,18));A('strut',rod([X+d*.27,1.05,Z-.10],[X+d*.27,1.05,Z+.10],.075,null,16))}A('strut',rod([X-.16,.70,Z],[X+.16,.70,Z],.034,null,14));A('strut',new(T().SphereGeometry)(.112,20,14).translate(X,.26,Z));A('strut',rod([X-.07,-.24,Z-.09],[X-.07,.30,Z-.10],.022,null,10));A('strut',lat([[.098,0],[.122,.01],[.122,.09],[.098,.1]],null,[X,-.31,Z],24));A('strut',lat([[.098,0],[.118,.01],[.118,.07],[.098,.08]],null,[X,.42,Z],24));A('chrome',rod([X,-.3,Z],[X,-.86,Z],.064,null,24));A('strut',rod([X,-.80,Z],[X,-1.04,Z],.085,null,20));A('steel',rod([X-.37,Y,Z],[X+.37,Y,Z],.05,null,16));
  for(const d of[1,-1]){A('steel',lat([[.07,-.05],[.165,-.05],[.165,-.03],[.15,-.03],[.15,-.012],[.165,-.012],[.165,.012],[.15,.012],[.15,.03],[.165,.03],[.165,.05],[.07,.05]],'x',[X+d*.085,Y,Z],30));A('strut',rod([X+d*.05,-.32,Z-.1],[X+d*.035,-.60,Z-.33],.02,.026,8));A('strut',rod([X+d*.05,-.93,Z-.08],[X+d*.035,-.60,Z-.33],.02,.026,8));A('strut',rod([X+d*.11,-.16,Z+.07],[X+d*.20,1.0,Z+1.55],.036,.042,12));A('steel',rod([X+d*.10,.45,Z-.06],[X+d*.16,1.0,Z-.95],.03,null,12))}
  A('steel',rod([X-.09,-.6,Z-.33],[X+.09,-.6,Z-.33],.018,null,8));A('steel',rod([X-.16,-.10,Z+.12],[X+.16,-.10,Z+.12],.022,null,8));A('strut',rod([X-.17,.48,Z+.88],[X+.17,.48,Z+.88],.022,null,8));
  A('chrome',rod([X,.30,Z-.5],[X,.62,Z-.75],.02,null,10));A('steel',rod([X,.0,Z-.12],[X,.32,Z-.52],.035,null,12));
  for(const d of[1,-1]){const c=new(T().CatmullRomCurve3)([V(X+d*.11,.9,Z+.05),V(X+d*.13,.2,Z+.09),V(X+d*.12,-.4,Z+.14),V(X+d*.09,-.75,Z+.13),V(X+d*.085,Y+.12,Z+.05)]);A('boot',new(T().TubeGeometry)(c,24,.012,6))}
- const door=(d,o)=>grid(14,9,(u,v)=>{const z=lerp(Z+.22,Z-1.9,u),h=lerp(.40,.40,u)*(1-.12*(Math.abs(u*2-1)**6)),a=v*1.25;return[X+d*(.47+o+.13*Math.sin(a)*(1-.25*v)),.90-h*Math.sin(a*.98)/Math.sin(1.22),z]});
- for(const d of[1,-1]){A('sheet',door(d,0));A('strut',door(d,-.014));for(const q of[Z-.35,Z-1.35])A('steel',rod([X+d*.40,.93,q],[X+d*.54,.76,q],.014,null,8))}
+ const door=(d,o)=>grid(14,9,(u,v)=>{const z=lerp(Z+1.50,Z+.10,u),h=lerp(.40,.40,u)*(1-.12*(Math.abs(u*2-1)**6)),a=v*1.25;return[X+d*(.47+o+.13*Math.sin(a)*(1-.25*v)),.90-h*Math.sin(a*.98)/Math.sin(1.22),z]});
+ for(const d of[1,-1]){A('sheet',door(d,0));A('strut',door(d,-.014));for(const q of[Z+.35,Z+1.2])A('steel',rod([X+d*.40,.93,q],[X+d*.54,.76,q],.014,null,8))}
  }
  /* nose gear */
  const z=7.24,y=-1.125;if(only==='m')return o;for(const d of[1,-1])add(wheel(d*.148,y,z,.235,.155,.11));const B=(k,g)=>o[k].push(g);
@@ -111,20 +119,28 @@ function gears0(only){const o={tyre:[],hub:[],steel:[],dark:[],sheet:[],strut:[]
  B('steel',lat([[0,-.05],[.05,-.045],[.065,0],[.065,.012]],'z',[0,-.70,z+.12],20));B('lens',lat([[.062,.012],[.04,.022],[0,.026]],'z',[0,-.70,z+.12],20));
  return o}
 /* ---------- propeller ---------- */
-function blade(){const R=2.05,r0=.30,sh=r=>{const k=(r-r0)/(R-r0);return{k,c:lerp(.15,.262,S(0,.34,k))*(k>.62?1-.60*((k-.62)/.38)**2.4:1),t:lerp(.95,.055,S(0,.30,k))*(1-.4*k),b:lerp(66,24,k**.8)*PI/180,s:-.06*Math.sin(k*PI*.9)+.13*k**3.2}};
+function blade(){const R=2.05,r0=.30,sh=r=>{const k=(r-r0)/(R-r0);return{k,c:lerp(.15,.262,S(0,.34,k))*(k>.62?1-.42*((k-.62)/.38)**2.2:1)*(k>.94?Math.sqrt(Math.max(.05,1-((k-.94)/.0615)**2)):1),t:lerp(.95,.055,S(0,.30,k))*(1-.4*k),b:lerp(66,24,k**.8)*PI/180,s:-.06*Math.sin(k*PI*.9)+.13*k**3.2}};
  const mk=(a,b,n,f0,f1,off)=>{const pr=[],m=14;for(let i=m;i>=0;i--){const f=lerp(f0,f1,1-Math.cos(PI/2*i/m));pr.push([f,1])}for(let i=1;i<=m;i++){const f=lerp(f0,f1,1-Math.cos(PI/2*i/m));pr.push([f,-1])}
   return grid(n,pr.length,(u,v,i,j)=>{const r=lerp(a,b,u),q=sh(r),[f,s]=pr[j];const tk=q.k<.3?lerp(Math.sqrt(Math.max(0,f*(1-f)))*q.t,yt(f,q.t)*1,S(0,.3,q.k)):yt(f,q.t);const X=(.38-f)*q.c-q.s,Y=s*(tk*q.c+off)+.02*4*f*(1-f)*q.c*S(.1,.4,q.k),c=Math.cos(q.b),d=Math.sin(q.b);return[-X*c+Y*d,r,X*d+Y*c,f,u]},true)};
- return{blade:ctr(mk(r0,1.86,34,0,1,0),0,1,0),tip:ctr(mk(1.86,R,8,0,1,0),0,1.95,0),steel:mk(.72,1.84,18,0,.05,.0022)}}
+ return{blade:ctr(mk(r0,1.965,36,0,1,0),0,1,0),tip:ctr(mk(1.965,R,16,0,1,0),0,2.0,0),steel:mk(.72,1.84,18,0,.05,.0022)}}
 function prop(){const g=new(T().Group)(),m=M(),b=blade(),o={blade:[],tip:[],steel:[]};for(let i=0;i<6;i++)for(const k in o)o[k].push(put(b[k].clone(),null,[0,0,i*PI/3]));for(const k in o){const q=new(T().Mesh)(merge(o[k]),m[k]);q.castShadow=true;g.add(q)}
- const pr=[];for(let i=0;i<=22;i++){const t=i/22;pr.push([.485*(1-(1-t)**2.1)**.70,.44-.68*t])}pr.push([.45,-.245]);const s=new(T().Mesh)(lat(pr,'z',null,56),m.spin);s.castShadow=true;s.scale.z=1;g.add(s);
+ const pr=[];for(let i=0;i<=22;i++){const t=i/22;pr.push([.485*(1-(1-cl(t/.86,0,1))**2.15)**.66,.93-1.12*t])}pr.push([.485,-.20],[.45,-.205]);const s=new(T().Mesh)(lat(pr,'z',null,56),m.spin);s.castShadow=true;s.scale.z=1;g.add(s);
  const cu=[];for(let i=0;i<6;i++)cu.push(put(lat([[.075,.0],[.092,.005],[.092,.03],[.075,.035]],null,[0,.43,0],20),null,[0,0,i*PI/3]));g.add(new(T().Mesh)(merge(cu),m.boot));
  const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),gr=x.createRadialGradient(128,128,28,128,128,127);gr.addColorStop(0,'rgba(20,22,25,.55)');gr.addColorStop(.35,'rgba(24,26,30,.30)');gr.addColorStop(.88,'rgba(30,32,36,.16)');gr.addColorStop(.92,'rgba(215,220,225,.34)');gr.addColorStop(.985,'rgba(215,220,225,.22)');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,256,256);
  const d=new(T().Mesh)(new(T().CircleGeometry)(2.06,64),new(T().MeshBasicMaterial)({map:new(T().CanvasTexture)(c),transparent:true,depthWrite:false,side:2}));d.position.z=.01;d.visible=false;g.userData={disc:d,blades:g.children.slice(0,3)};g.add(d);return g}
 /* ---------- whole exterior ---------- */
 function build(){const o={},A=(k,...g)=>(o[k]=o[k]||[]).push(...g);
  /* fuselage */
- const zs=[];for(let i=0;i<=18;i++)zs.push(9.07-.72*(i/18)**2);for(let z=8.24;z>7.5;z-=.12)zs.push(z);for(let z=7.45;z>5.1;z-=.045)zs.push(z);for(let z=5.0;z>-1;z-=.5)zs.push(z);for(let z=-1;z>-12.2;z-=.28)zs.push(z);for(let z=-12.4;z>-21.9;z-=.3)zs.push(z);zs.push(-22.0,-22.15,-22.28,-22.36,-22.42,-22.45,-22.46);
+ const zs=[];for(let i=0;i<=18;i++)zs.push(9.07-.72*(i/18)**2);for(let z=8.24;z>7.5;z-=.12)zs.push(z);for(let z=7.45;z>5.1;z-=.045)zs.push(z);for(let z=5.0;z>-1;z-=.5)zs.push(z);for(let z=-1;z>-12.2;z-=.28)zs.push(z);for(let z=-12.4;z>-21.9;z-=.3)zs.push(z);zs.push(-21.95,-22.02);
  A('fus',ori(grid(zs.length,161,(u,v,i,j)=>{const a=-PI+2*PI*v;return[...F(zs[i],a),(10.2-zs[i])/34,1-v]})));
+ {const c=[0,1.61,-22.02],t=.42;const at=(r,h,a)=>{const x=r*Math.sin(a),y=r*Math.cos(a);return[c[0]+x,c[1]+y*Math.cos(t)+h*Math.sin(t),c[2]-h*Math.cos(t)+y*Math.sin(t)]};
+  /* cone closes on a riveted ring, then the pipe, tilted up */
+  const ringT=(R1,R2)=>grid(R2.length+1,45,(u,v,i)=>{const a=-PI+2*PI*v;if(!i)return[...F(-22.02,a),.945,1-v];const p=at(R2[i-1][0],R2[i-1][1],a);return[...p,.948,1-v]},true);
+  A('fus',ringT(0,[[.262,.05],[.240,.06]]));A('frame',grid(3,45,(u,v,i)=>[...at([.240,.247,.232][i],[.055,.07,.082][i],-PI+2*PI*v),u,v]));
+  A('apu',grid(5,45,(u,v,i)=>[...at([.228,.224,.214,.204,.194][i],[.04,.13,.22,.310,.312][i],-PI+2*PI*v),u,v]));A('dark',grid(4,45,(u,v,i)=>[...at([.194,.188,.18,.005][i],[.311,.2,.02,.015][i],-PI+2*PI*v),u,v]));}
+ /* air scoops beside the fin root */
+ for(const q of[1,-1]){const c=0;const f=patch(rect(-18.62,.62,.56,.125),.006,.10,17,9);A('frame',q>0?f:mir(f))}
+ for(const q of[1,-1]){const g=patch(rect(-18.66,.62,.46,.092),.011,.12,17,9),h=grid(12,9,(u,v)=>{const z=-18.12-.30*u,a=.62+(v-.5)*.19,o=.010+.055*S(0,1,u)*Math.sin(v*PI)**.4;return[...Fn(z,a,o),u,v]},true);A('dark',q>0?g:mir(g));A('fus2',q>0?h:mir(h))}
  /* cabin windows and frames */
  const W=[],Fr=[],Sm=[];HOLES.forEach(z=>{const a=angY(z,1.10);for(const s of[1,-1]){const c=rect(z,a,.115,.128),f=rect(z,a,.130,.139);const fl=q=>s>0?q:q.map(p=>[p[0],-p[1]]);let g=patch(f,.0035,.34),h=patch(c,.006,.36);if(s<0){g=mir(g);h=mir(h)}Fr.push(g);W.push(h)}});A('cab',...W);A('frame',...Fr);
  /* flight-deck windows: two windshields and the side windows */
@@ -148,21 +164,47 @@ function build(){const o={},A=(k,...g)=>(o[k]=o[k]||[]).push(...g);
  const boots=(sec,L,f,f2)=>L.map(([a,b])=>grid(st(a,b)+2,25,(u,v)=>{const s=lerp(a,b,u),k=v*2-1;return[...foil(sec(s),(k>0?f:f2)*k*k,k>=0?1:-1,.0035),u,v]},sec!==fin));
  A('boot',...boots(wing,[[1.62,3.95],[5.64,7.5],[7.56,9.8],[9.86,11.9],[11.96,13.75]],.075,.09).map(both),...boots(stab,[[.42,2.3],[2.36,4.4]],.085,.085).map(both),...boots(fin,[[3.35,4.75],[4.81,6.1]],.075,.075));
  /* flap track fairings */
- for(const x of[2.55,6.35,8.35,10.24]){const y=foil(wing(x),.74,-1)[1],z=WT(x);A('grey',both(grid(18,13,(u,v)=>{const a=v*2*PI,k=Math.sin(PI*cl(u,.004,.996)**.8)**.62,b=x>9?.7:1,c=.078*b,d=.17*b;return[x+c*k*Math.sin(a),y-.05+.03*u+d*k*Math.cos(a)*(Math.cos(a)>0?.45:1),z+1.05-1.62*b*u,u,v]})))}
+ for(const x of[2.55,6.35,8.35,10.24]){const y=foil(wing(x),.74,-1)[1],z=WT(x);A('grey',both(grid(18,13,(u,v)=>{const a=v*2*PI,k=Math.sin(PI*cl(u,.002,.998)**.72)**.46,b=x>9?.7:1,c=.105*b,d=.175*b;return[x+c*k*Math.sin(a),y-.05+.045*u+d*k*Math.cos(a)*(Math.cos(a)>0?.5:1),z+1.02-1.66*b*u,u,v]},true)))}
  /* nacelles */
- const nz=[];for(let i=0;i<=52;i++)nz.push(lerp(-2.43,-10.0,i/52));nz.push(-10.08,-10.16,-10.22,-10.26,-10.285,-10.3);A('nac',both(ctr(grid(nz.length,65,(u,v,i)=>{const a=-PI+2*PI*v;return[...N(nz[i],a),(-2.4-nz[i])/8.1,1-v]}),4.6,1.7,-6)));
+ const nz=[];for(let i=0;i<=40;i++)nz.push(lerp(-2.43,-8.86,i/40));for(let i=1;i<=22;i++)nz.push(lerp(-8.86,-9.3,(i/22)**1.3));for(let i=1;i<=14;i++)nz.push(lerp(-9.3,-10.3,i/14));
+ const a0=nz.map(z=>{const y=cutY(z);return y>8?0:nAng(z,y)}),uz=z=>(-2.4-z)/8.1,uvA=a=>1-(a+PI)/(2*PI);
+ const shell=[];for(const sd of[1,-1])shell.push(grid(nz.length,49,(u,v,i)=>{const a=sd*lerp(a0[i],PI,v);return[...N(nz[i],a),uz(nz[i]),uvA(a)]},sd>0));
+ /* blunt end of the tail */
+ shell.push(grid(5,33,(u,v)=>{const a=lerp(a0[nz.length-1],2*PI-a0[nz.length-1],v),p=N(-10.3,a>PI?a-2*PI:a);return[4.6+(p[0]-4.6)*(1-u),lerp(p[1],1.655,u),-10.3-.035*Math.sin(u*PI/2),.985,.03]},true));
+ A('nac',pair(merge(shell)));
+ /* exhaust: black lip along the cut, dark trough, hot nozzle inside */
+ const ce=nz.map((z,i)=>i).filter(i=>nz[i]<=-8.86),lip=[];for(const sd of[1,-1])lip.push(grid(ce.length,7,(u,v,i)=>{const k=ce[i],z=nz[k],w=.05+.07*u,a=lerp(a0[k],nAng(z,N(z,a0[k])[1]-w),v),p=N(z,sd*a);return[p[0]+sd*.005,p[1]+.004,z,u,v]},sd>0));
+ lip.push(grid(3,25,(u,v)=>{const a=lerp(-.02,2*PI+.02,v),e=a0[a0.length-1],b=lerp(e,2*PI-e,v),p=N(-10.3,b>PI?b-2*PI:b);return[4.6+(p[0]-4.6)*1.03,p[1],-10.27-.05*u,u,v]}));
+ A('boot',pair(merge(lip)));
+ A('dark',pair(merge([grid(ce.length,17,(u,v,i)=>{const z=nz[ce[i]],e=N(z,a0[ce[i]]),w=e[0]-4.6,q=v*2-1,d=lerp(.62,.10,S(0,1,u));return[4.6+w*q*.985,e[1]-.004-d*Math.sqrt(Math.max(0,1-q*q))*S(0,.02,u+.02),z,u,v]}),grid(2,41,(u,v)=>{const p=N(-8.87,-PI+2*PI*v);return[4.6+(p[0]-4.6)*(1-u)*.99,lerp(p[1],2.2,u),-8.90,0,0]})])));
+ const oval=(rows,f)=>grid(rows.length,37,(u,v,i)=>{const a=v*2*PI,[z,w,h,y]=rows[i];return[4.6+w*Math.sin(a),y+h*Math.cos(a),z,u,v]},f);
+ A('burnt',pair(oval([[-8.88,.315,.25,2.43],[-8.96,.31,.245,2.42],[-9.05,.30,.235,2.41],[-9.055,.283,.218,2.41],[-8.95,.283,.22,2.42]])));A('dark',pair(oval([[-8.965,.283,.218,2.42],[-8.955,.01,.01,2.42]])));
  A('dark',both(put(new(T().CircleGeometry)(.47,32),[4.6,2.1,-2.46])));
- const sc=(z,a,w,h,y,e=.72)=>{const s=Math.sin(a),k=Math.cos(a);return[4.6+w*Math.sign(s)*Math.abs(s)**e,y+h*Math.sign(k)*Math.abs(k)**e,z]};
- const ring=(rows,f)=>both(grid(rows.length,41,(u,v,i)=>[...sc(rows[i][0],v*2*PI,rows[i][1],rows[i][2],rows[i][3]),(-2.4-rows[i][0])/8.1,.5],f));
- A('nac',ring([[-2.72,.345,.235,1.30],[-3.0,.385,.27,1.29],[-3.5,.42,.30,1.27],[-4.2,.40,.28,1.24]]));A('boot',ring([[-2.80,.265,.165,1.305],[-2.60,.27,.17,1.305],[-2.47,.285,.185,1.305],[-2.44,.305,.203,1.305],[-2.47,.325,.220,1.305],[-2.58,.338,.231,1.303],[-2.74,.347,.237,1.30]]));A('dark',ring([[-3.7,.02,.02,1.45],[-3.69,.24,.15,1.45],[-3.2,.255,.158,1.34],[-2.80,.265,.165,1.305]]));
+ /* wide intake under the spinner, with a thick black lip */
+ const ring=(rows,f)=>pair(grid(rows.length,61,(u,v,i)=>{const a=-PI+2*PI*v,[z,w,h,y]=rows[i],p=race(a,w,h);return[4.6+p[0],y+p[1],z,uz(z),uvA(a)]},!f));
+ A('chin',ring([[-2.53,.474,.244,1.337],[-2.62,.488,.256,1.333],[-2.8,.510,.268,1.322],[-3.1,.535,.285,1.295],[-3.5,.552,.302,1.250],[-3.9,.556,.316,1.205],[-4.3,.553,.322,1.165],[-4.7,.546,.312,1.135],[-5.1,.530,.28,1.125],[-5.6,.49,.20,1.12]]));
+ A('boot',ring([[-2.92,.372,.138,1.340],[-2.62,.374,.144,1.340],[-2.47,.384,.158,1.340],[-2.41,.402,.180,1.340],[-2.395,.422,.203,1.340],[-2.415,.446,.224,1.339],[-2.46,.463,.238,1.338],[-2.53,.476,.246,1.337],[-2.545,.474,.244,1.337]]));
+ A('dark',ring([[-3.42,.02,.01,1.36],[-3.41,.34,.125,1.36],[-2.92,.372,.138,1.340]]));
  /* open gear bay */
- A('dark',both(grid(8,5,(u,v)=>{const z=lerp(-5.3,-6.95,u),p=N(z,PI-.001);return[4.6+(v-.5)*.62,p[1]-.012,z]},true)));
- /* exhaust */
- const ex=(rows,f)=>both(grid(rows.length,33,(u,v,i)=>{const a=v*2*PI,[z,w,h,y]=rows[i];return[4.6+w*Math.sin(a),y+h*Math.cos(a),z,u,v]},f));A('burnt',ex([[-7.5,.30,.17,2.62],[-8.0,.30,.17,2.56],[-8.45,.29,.165,2.50],[-8.75,.28,.16,2.47],[-8.76,.265,.148,2.47],[-8.45,.27,.15,2.50]]));A('dark',ex([[-8.45,.27,.15,2.50],[-8.0,.25,.14,2.54],[-7.99,.01,.01,2.54]]));
+ A('dark',both(grid(8,5,(u,v)=>{const z=lerp(-5.3,-6.95,u),p=N(z,PI-.001);return[4.6+(v-.5)*.66,p[1]-.012,z]},true)));
+ /* fittings on the cowling: the left and right side of an engine are not the same */
+ const on=(z,y,sd,k,g)=>{const p=nPt(z,y,sd,k);return put(g,p,[0,sd>0?PI/2:-PI/2,0])};
+ {const L=[],D=[];D.push(on(-4.95,1.50,1,.004,rbox(.30,.19,.006,.003)));for(let i=0;i<8;i++)L.push(on(-4.835-.033*i,1.50+.006*i,1,.012,put(rbox(.020,.155-.006*i,.024,.005),null,[0,-.75,0])));L.push(on(-4.95,1.60,1,.007,rbox(.34,.018,.014,.005)),on(-4.95,1.40,1,.007,rbox(.34,.018,.014,.005)),on(-4.785,1.50,1,.007,rbox(.018,.2,.014,.005)),on(-5.115,1.50,1,.007,rbox(.018,.2,.014,.005)));A('dark',pair(merge(D)));A('grey',pair(merge(L)))}
+ A('seam',pair(put(new(T().TorusGeometry)(.062,.0035,6,36).scale(1,1.25,1),[5.1535,1.185,-4.30],[0,PI/2,0])));
+ {const D=[],B=[],M1=[];B.push(on(-3.72,2.17,-1,.005,rbox(.20,.135,.010,.03)),on(-4.28,2.20,-1,.006,rbox(.040,.20,.014,.015)));D.push(on(-3.72,2.17,-1,.013,new(T().CircleGeometry)(.044,24)));M1.push(on(-3.72,2.17,-1,.012,new(T().TorusGeometry)(.05,.007,8,28)));A('boot',pair(merge(B)));A('dark',pair(merge(D)));A('steel',pair(merge(M1)))}
+ {const g=[],k=[];for(const sd of[1,-1]){g.push(on(-4.05,2.12,sd,.02,put(rbox(.13,.018,.04,.008),null,[0,0,sd*.35])));g.push(rod([4.6+sd*.44,1.10,-5.05],[4.6+sd*.595,1.055,-5.06],.056,.046,22));k.push(rod([4.6+sd*.592,1.056,-5.06],[4.6+sd*.599,1.054,-5.06],.035,null,18))}g.push(rod([4.6,.92,-4.55],[4.6,.70,-4.68],.018,.014,10),rod([4.75,.90,-4.75],[4.75,.74,-4.82],.012,.01,8));A('grey',pair(merge(g)));A('dark',pair(merge(k)))}
+ /* flap seal where the wing meets the nacelle */
+ A('boot',pair(merge([1,-1].map(d=>grid(9,7,(u,v)=>{const z=lerp(-7.05,-7.72,u),x=4.6+d*(.53+.10*v);return[x,2.40-.10*u+.05*Math.sin(v*PI)+.012*Math.sin(u*26+v*9),z,u,v]},d<0)))));
  /* fin, rudders, tailplane, elevators, bullet */
- const fo={uv:(p,s)=>fuv(p[2],p[1],s),m:18};A('fin',surf3(fin,FY0,FY1,0,.665,{n:14,...fo}),surf3(fin,2.28,6.24,.677,.845,{n:12,...fo,m:6,nose:.5}),surf3(fin,2.28,6.24,.856,1,{n:12,...fo,m:6,nose:.5}));
+ const fo={uv:(p,s)=>fuv(p[2],p[1],s),m:18};A('fin',surf3(fin,FY0,FY1,0,.665,{n:14,...fo}),surf3(fin,1.975,6.26,.672,.845,{n:14,...fo,m:6,nose:.5}),surf3(fin,1.965,6.26,.851,1,{n:14,...fo,m:6,nose:.5}));
  const so={uv:()=>[.5,.03],m:18};A('grey',both(surf3(stab,0,4.625,0,.60,{n:16,...so})),both(surf3(stab,.24,4.53,.615,1,{n:12,...so,m:8,nose:.5})));A('seam',both(surf3(stab,.6,2.4,.925,.932,{off:.001,n:4,m:3})));
- {const L=[[0,0],[.10,.035],[.19,.12],[.255,.27],[.29,.50],[.30,.80],[.285,1.25],[.25,1.8],[.215,2.3],[.19,2.75],[.17,2.98],[.10,3.06],[0,3.08]].map(p=>[p[0],-20.05-p[1]*1.19]).reverse(),g=lat(L,'z',[0,0,0],36);const q=g.attributes.position.array;for(let i=1;i<q.length;i+=3)q[i]=q[i]*(q[i]>0?.95:.72)+6.46;A('fus2',g)}
+ {const T0=tab([[-20.05,.001,.001,.001,2],[-20.09,.10,.10,.075,2],[-20.19,.19,.18,.135,2],[-20.37,.255,.24,.18,2],[-20.64,.29,.272,.205,2],[-21.0,.30,.285,.215,2.05],[-21.55,.285,.285,.215,2.2],[-22.1,.235,.285,.215,2.5],[-22.6,.175,.285,.215,3],[-23.1,.125,.29,.215,3.6],[-23.5,.092,.295,.215,4.4],[-23.69,.080,.297,.212,5],[-23.715,.070,.290,.205,5]]);
+  const zs=[-20.05,-20.06,-20.09,-20.13,-20.19,-20.27,-20.37,-20.5,-20.64,-20.82,-21.0,-21.27,-21.55,-21.83,-22.1,-22.35,-22.6,-22.85,-23.1,-23.3,-23.5,-23.69,-23.715];
+  const at=(z,a,k=1)=>{const[w,t,b,e]=T0(z),c=Math.sin(a),d=Math.cos(a),q=2/e;return[k*w*Math.sign(c)*Math.abs(c)**q,6.46+k*(d>0?t:b)*Math.sign(d)*Math.abs(d)**q,z,.5,.03]};
+  const g=merge([grid(zs.length,57,(u,v,i)=>at(zs[i],v*2*PI),true),grid(2,57,(u,v)=>at(-23.715,v*2*PI,1-u),true)]);A('fus2',g);
+  A('seam',merge([grid(2,57,(u,v)=>{const p=at(-22.62-.012*u,v*2*PI,1.006);return[p[0],6.46+(p[1]-6.46),p[2],u,v]},true)]))}
+ A('seam',grid(9,2,(u,v)=>{const z=lerp(-20.70,-21.98,u);return[(v-.5)*.20*(1-.72*u),F(z,0)[1]+.012,z,u,v]}));
+ for(const[y,z]of[[4.55,-21.55],[3.1,-20.75]])A('fus2',both(grid(12,11,(u,v)=>{const a=v*PI,k=Math.sin(PI*cl(u,.01,.99))**.5;return[.115*(1-u*.35)+.055*k*Math.sin(a)-.01,y+.045*k*Math.cos(a),z-.62*u,.5,.5]})));
  /* lights, probes, antennas, static wicks */
  const bl=(x,y,z,h,c,s=1)=>grid(5,13,(u,v)=>{const a=v*2*PI,k=lerp(1,.62,u);return[x+.016*k*Math.sin(a),y+s*h*u,z+c*k*Math.cos(a)-u*h*.45,u,v]});
  for(const[z,h]of[[1.0,.34],[-.3,.22],[-12.9,.28]])A('grey',bl(0,F(z,0)[1]-.02,z,h,.14));for(const[z,h,c]of[[5.9,.10,.06],[5.0,.12,.08],[3.5,.30,.14],[-.4,.10,.09],[-1.1,.10,.09],[-1.9,.26,.13],[-9.6,.12,.07],[-11.2,.13,.10]])A('grey',bl(0,F(z,PI)[1]+.02,z,h,c,-1));
@@ -172,14 +214,14 @@ function build(){const o={},A=(k,...g)=>(o[k]=o[k]||[]).push(...g);
  A('lamp',both(grid(8,17,(u,v)=>{const x=lerp(5.17,5.60,u),k=v*2-1;return[...foil(wing(x),.07*k*k,k>=0?1:-1,.004),u,v]})));A('frame',both(merge([5.31,5.45].map(x=>grid(2,17,(u,v)=>{const k=v*2-1;return[...foil(wing(x+(u-.5)*.02),.07*k*k,k>=0?1:-1,.006),u,v]})))));
  /* long fairings low on the body, behind the wing */
  A('fus2',both(grid(22,9,(u,v)=>{const z=lerp(-8.9,-12.5,u),k=Math.min(1,Math.sin(PI*cl(u,.002,.998))**.45),a=angY(z,-.30),p=Fn(z,a,-.02),o=(1-Math.abs(v*2-1)**2.2);return[p[0]+.30*k*o,p[1]-(v-.5)*.13*k-.10*k*o,z,.3,.5]})));
- const pb=(z,y,s)=>{const p=Fn(z,angY(z,y),0),q=[p[0]+.13,p[1]-.02,p[2]+.02];return merge([rod(p,q,.02,.014,10),rod([q[0],q[1],q[2]-.05],[q[0],q[1],q[2]+.24],.014,.008,10)])};A('boot',both(pb(7.5,.19)),both(pb(7.0,-.06)),both(rod(Fn(6.98,angY(6.98,.69),0),Fn(6.98,angY(6.98,.69),.05),.04,.04,18)));A('steel',both(rod(Fn(6.15,angY(6.15,.62),0),Fn(6.15,angY(6.15,.62),.13),.02,.02,12)));
- A('boot',both(put(rbox(.012,.05,.13,.006),Fn(6.96,angY(6.96,.69),.055))));
+ const pb=(z,y,s)=>{const p=Fn(z,angY(z,y),0),q=[p[0]+.13,p[1]-.02,p[2]+.02];return merge([rod(p,q,.02,.014,10),rod([q[0],q[1],q[2]-.05],[q[0],q[1],q[2]+.24],.014,.008,10)])};{const D=(z,y,r,k,m)=>{const q=angY(z,y);A(m,both(rod(Fn(z,q,-.004),Fn(z,q,k),r,null,26)))};A('steel',both(pb(7.09,.66)));D(7.09,.66,.052,.008,'grey');D(6.98,-.17,.058,.008,'boot');D(6.98,-.17,.045,.010,'dark');D(6.12,.64,.060,.008,'steel');D(6.12,.64,.020,.045,'dark');
+  const v=Fn(6.12,angY(6.12,.64),.045);A('boot',both(rod(v,[v[0]+.012,v[1]+.065,v[2]-.13],.011,.006,8)))}
  for(const x of[11,11.7,12.4,13.1,13.7]){const q=foil(wing(x),1,1);A('boot',both(rod(q,[q[0]+.02,q[1]-.01,q[2]-.17],.005,.002,5)))}for(const x of[3.2,3.8,4.4]){const q=foil(stab(x),1,1);A('boot',both(rod(q,[q[0]+.02,q[1],q[2]-.16],.005,.002,5)))}
  const ge=gears();for(const k in ge)if(ge[k].length)A(k,...ge[k]);return o}
 function fuv(z,y,s){return[(-14-z)/10,1-((1-cl((y-2)/5,0,1))*.5+(s<0?.5:0))]}
 let cache=null;
 function geos(){if(!cache){const o=build();cache={};for(const k in o)cache[k]=merge(o[k])}return cache}
-function exterior(){const g=new(T().Group)(),m=M(),q=geos();for(const k in q){const e=new(T().Mesh)(q[k],m[k]);e.name='r_'+k;e.castShadow=!/wfr|dec|spoil|lamp|lens|red|green|seam|cab|glass|frame/.test(k);e.receiveShadow=true;g.add(e)}for(const k of['wfr','dec','sheet','spoil','fus2','lamp','seam','boot','cab','glass','frame','fin'])m[k].side=2;for(const k in m)m[k].shadowSide=/sheet/.test(k)?2:1;
+function exterior(){const g=new(T().Group)(),m=M(),q=geos();for(const k in q){const e=new(T().Mesh)(q[k],m[k]);e.name='r_'+k;e.castShadow=!/sheet|wfr|dec|spoil|lamp|lens|red|green|seam|cab|glass|frame/.test(k);e.receiveShadow=!/dark|burnt|sheet/.test(k);g.add(e)}for(const k of['nac','chin','grey','apu','wfr','dec','sheet','spoil','fus2','lamp','seam','boot','cab','glass','frame','fin'])m[k].side=2;for(const k in m)m[k].shadowSide=1;
  g.userData.props=[1,-1].map(s=>{const p=prop();p.position.set(s*4.6,2.1,-2.24);g.add(p);return p});return g}
 /* spin: 0 stopped, 1 idle, 2 high */
 function spin(g,s,dt){g.userData.props.forEach(p=>{p.rotation.z+=(s===2?26:s?5.5:0)*dt;const f=s===2;p.userData.disc.visible=f;p.userData.blades.forEach(b=>b.visible=!f)})}
@@ -197,5 +239,5 @@ function apron(scene,R,cb){const sky=tex('sky');const set=()=>{sky.mapping=T().E
   float t=0.;vec2 m=vec2(abs(q.x)-4.6,q.y+.8);t=exp(-dot(m*vec2(1.,1.6),m*vec2(1.,1.6))*5.);vec2 nn=q-vec2(0.,13.24);t+=.8*exp(-dot(nn,nn)*13.);diffuseColor.rgb*=1.-.42*f;diffuseColor.rgb*=1.-.30*w;diffuseColor.rgb*=1.-.62*clamp(t,0.,1.);}`)};
  const p=new(T().Mesh)(new(T().PlaneGeometry)(360,360),mt);p.rotation.x=-PI/2;p.position.y=GY;p.receiveShadow=true;p.renderOrder=-1;scene.add(p);
  const sun=new(T().DirectionalLight)(0xfff1dc,2.05);sun.position.set(SUN[0],SUN[1],SUN[2]-6);sun.target.position.set(0,1,-6);scene.add(sun.target);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-20,right:20,top:18,bottom:-18,near:4,far:80});sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;sun.shadow.radius=2.5;scene.add(sun);return{ground:p,sun}}
-return{panes,pane,gears,wheel,blade,patch,ori,ctr,angY,surf3,WL,WT,F,fuv,exterior,geos,spin,apron,prop,M,tex,merge,rod,lat,rbox,put,grid,both,mir,F,Fn,wing,foil,fin,stab,N,KY,GY,lerp,S,soft,V}
+return{panes,pane,gears,wheel,blade,patch,ori,ctr,angY,surf3,WL,WT,F,fuv,exterior,geos,spin,apron,prop,M,tex,merge,rod,lat,rbox,put,grid,both,mir,F,Fn,wing,foil,fin,stab,N,nPt,race,KY,GY,lerp,S,soft,V}
 })();

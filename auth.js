@@ -104,23 +104,34 @@ function why(){if(window.Q400App)return window.Q400X?'No fingerprint is saved on
 /* Signing out with the sensor switched on keeps the sign-in behind the sensor, so one touch signs the same person in again. */
 var FSK=function(u){return 'q4fs_'+u},kept=function(){var l=Look.last();return l&&getJ('q4lk_'+l.uid)?getJ(FSK(l.uid)):null};
 function signOut(){if(S&&S.rt&&!S.tmp&&lock()){try{localStorage.setItem(FSK(S.uid),JSON.stringify({rt:S.rt,uid:S.uid,email:S.email,name:S.name}))}catch(e){}}locked=false;lockPw=false;S=null;save()}
-async function fpSignIn(){var f=kept();if(!f||busy)return;say('');var g=getJ('q4lk_'+f.uid);if(!await bioAsk(false,g&&g.cred))return say('Not recognised. Try again, or use your password.');
+async function fpSignIn(){var f=kept();if(!f||busy||askBusy())return;var me=++seq;follow();var g=getJ('q4lk_'+f.uid),ok=await bioAsk(false,g&&g.cred);if(me!==seq)return;if(!ok)return say(bad());fails=0;say('');
  setBusy(true);S={rt:f.rt,uid:f.uid,email:f.email,name:f.name};
  try{await token(true);await sync();try{localStorage.removeItem(FSK(f.uid))}catch(e){}note='';mode='in';picker=false}
  catch(x){S=null;save();if(DEAD.test(x.code)){try{localStorage.removeItem(FSK(f.uid))}catch(e){}note='Please sign in once with your password again.'}else note=human(x);noteOk=false}busy=false;gate()}
 /* Offered once, right after a password sign-in. The password is kept only in memory until the answer. */
-function offer(pass,force){var u=S&&S.uid;if(!u||!bio||lock()||(!force&&getJ('q4fpno_'+u))||$('q4fpq'))return;var d=document.createElement('div');d.id='q4fpq';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Quick sign-in');
- d.innerHTML='<div><i>'+ic('fp',44)+'</i><h2>Use '+(APPLE?BN:'your fingerprint')+' next time?</h2><p>One touch opens the app. Your password always works too.</p><p class="ms" role="status"></p><button type="button" class="btn pri" data-q="1">Turn on</button><button type="button" class="btn" data-q="0">Not now</button></div>';document.body.appendChild(d);
- d.onclick=async function(e){var b=e.target.closest('[data-q]');if(!b)return;if(b.dataset.q==='0'){try{localStorage.setItem('q4fpno_'+u,'1')}catch(x){}pass='';d.remove();return}
-  b.disabled=true;var ok=await lockOn(pass);b.disabled=false;if(!ok){d.querySelector('.ms').textContent='That did not work. Try again.';return}pass='';d.remove();toast((APPLE?BN:'Fingerprint')+' is on.')}}
+function offer(pass,force,again){var u=S&&S.uid;if(!u||!bio||(lock()&&!again)||(!force&&getJ('q4fpno_'+u))||$('q4fpq'))return;var d=document.createElement('div');d.id='q4fpq';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Quick sign-in');
+ d.innerHTML='<div><i>'+ic('fp',44)+'</i><h2>'+(again?'Set up '+(APPLE?BN:'your fingerprint')+' again?':'Use '+(APPLE?BN:'your fingerprint')+' next time?')+'</h2><p>One touch opens the app. Your password always works too.</p><p class="ms" role="status"></p><button type="button" class="btn pri" data-q="1">Turn on</button><button type="button" class="btn" data-q="0">Not now</button></div>';document.body.appendChild(d);
+ d.onclick=async function(e){var b=e.target.closest('[data-q]');if(!b)return;if(b.dataset.q==='0'){if(!again)try{localStorage.setItem('q4fpno_'+u,'1')}catch(x){}pass='';d.remove();return}
+  b.disabled=true;var ok=await lockOn(pass);b.disabled=false;if(!ok){d.querySelector('.ms').textContent=askWhy==='quick'?'It did not open. Tap Turn on once more.':'That did not work. Try again.';return}pass='';d.remove();toast((APPLE?BN:'Fingerprint')+' is on.')}}
 async function bioCan(){try{if(window.Q400App)return !!window.Q400X&&window.Q400X.can()==='bio';
  return !!(isSecureContext&&!framed()&&!/^[\d.]+$|:/.test(location.hostname)&&location.hostname&&window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}}
+/* The sensor is asked one question at a time. A second question would cancel the first one and look like a wrong finger. */
+var askAt=0,asked=null,askWhy='',fails=0;
+var askBusy=function(){return !!asked&&Date.now()-askAt<5000};
+var bad=function(){fails++;var n=APPLE?BN:'The fingerprint';
+ return askWhy==='quick'?'Not recognised. '+n+' did not open. Tap once more, or use your password.':askWhy==='gone'?'Not recognised. '+n+' for this app is no longer on this device. Use your password once and turn it on again.':askWhy&&askWhy!=='NotAllowedError'?'Not recognised ('+askWhy+'). Use your password this time.':'Not recognised. Try again, or use your password.'};
+var follow=function(){say(window.Q400App?'':'Follow the '+BN+' message…',true)};
 /* Resolves to false, or to the saved lock details. */
-async function bioAsk(first,cred){if(window.Q400App){if(bioWait)bioWait(false);return await new Promise(function(r){bioWait=r;try{window.Q400X.auth('Q400 Systems Pro')}catch(e){bioWait=null;r(false)}})?{}:false}
- try{if(first){var c=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'Q400 Systems Pro'},user:{id:rnd(16),name:S.email,displayName:S.name||S.email},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000}});return c?{cred:b64(c.rawId)}:false}
-  var g=await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:unb64(cred||lock().cred),transports:['internal']}],userVerification:'required',timeout:60000}});return g&&new Uint8Array(g.response.authenticatorData)[32]&4?{}:false}catch(e){return false}}
+async function bioAsk(first,cred){askWhy='';if(asked&&asked.abort)try{asked.abort()}catch(e){}var me=asked=window.AbortController?new AbortController():{},t0=askAt=Date.now();
+ try{return await bioRun(first,cred,me.signal)}catch(e){askWhy=e&&e.name||'Error';if(askWhy==='NotAllowedError'&&Date.now()-t0<250)askWhy='quick';if(askWhy==='InvalidStateError')askWhy='gone';return false}finally{if(asked===me)asked=null}}
+async function bioRun(first,cred,signal){if(window.Q400App){if(bioWait)bioWait(false);return await new Promise(function(r){bioWait=r;try{window.Q400X.auth('Q400 Systems Pro')}catch(e){bioWait=null;r(false)}})?{}:false}
+ if(first){var c=await navigator.credentials.create({signal:signal,publicKey:{challenge:rnd(32),rp:{name:'Q400 Systems Pro'},user:{id:rnd(16),name:S.email,displayName:S.name||S.email},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged',requireResidentKey:false},timeout:120000}});return c?{cred:b64(c.rawId)}:false}
+  var id=cred||(lock()||{}).cred;if(!id){askWhy='gone';return false}
+  var g=await navigator.credentials.get({signal:signal,publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:unb64(id),transports:['internal']}],userVerification:'required',timeout:120000}});if(!g)return false;
+  if(new Uint8Array(g.response.authenticatorData)[32]&4)return{};askWhy='not verified';return false}
 async function lockOn(pass){var r=await bioAsk(true);if(!r||!S)return false;var salt=b64(rnd(16));setLock({salt:salt,hash:await hash(pass,salt),cred:r.cred||''});return true}
-async function touch(){if(busy)return;say('');if(await bioAsk(false))unlock();else say('Not recognised. Try again, or use your password.')}
+var seq=0;
+async function touch(){if(busy||askBusy())return;var me=++seq;follow();var ok=await bioAsk(false);if(me!==seq||!locked)return;if(ok){fails=0;unlock()}else say(bad())}
 function unlock(){if(!locked)return;locked=false;lockPw=false;note='';gate();check()}
 var toast=function(t){var n=0,i=setInterval(function(){if(window.Q4&&window.Q4.toast){clearInterval(i);window.Q4.toast(t)}else if(++n>60)clearInterval(i)},250)};
 
@@ -184,7 +195,7 @@ async function submit(e){e.preventDefault();if(busy)return;var f=e.target.datase
  if(f==='unlock'){var pw=v('g-pass'),lk=lock();if(!pw)return say(MSG.MISSING_PASSWORD);setBusy(true);var good=false,why='';
   try{var u=await post('signInWithPassword',{email:S.email,password:pw,returnSecureToken:true});take(u.idToken,u.refreshToken,u.expiresIn);good=true;var sl=b64(rnd(16));if(lk)setLock({salt:sl,hash:await hash(pw,sl),cred:lk.cred})}
   catch(x){if(x.code==='NETWORK'&&lk){good=await hash(pw,lk.salt)===lk.hash;why=good?'':'Password is not correct.'}else why=x.code==='NETWORK'?MSG.NETWORK:BAD===human(x)?'Password is not correct.':human(x)}
-  busy=false;if(good)return unlock();note=why;noteOk=false;return gate()}
+  busy=false;if(good){var redo=fails>0&&!window.Q400App&&why==='';fails=0;unlock();if(redo)offer(pw,true,true);return}note=why;noteOk=false;return gate()}
  var mail=v('g-mail').trim(),pass=v('g-pass'),name=v('g-name').trim();
  if(mode==='up'&&!name)return say('Enter your full name.');
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail))return say(MSG.INVALID_EMAIL);
@@ -199,7 +210,8 @@ async function submit(e){e.preventDefault();if(busy)return;var f=e.target.datase
   else if(wantBio&&state()==='open'&&window.Q400App){if(await lockOn(pass))toast('Fingerprint is on. Next time, just touch the sensor.')}
   var ask=!lock()&&state()==='open'&&mode==='in'&&(!S.tmp||wantBio),frc=wantBio;if(ask)offer(pass,frc);wantBio=false;picker=false;busy=false;note='';mode='in';gate()}
  catch(x){busy=false;if(S&&!S.status){S=null;save();mode='in'}note=human(x);noteOk=false;gate()}}
-async function click(e){if(await Look.click(e,say,function(a){if(a==='photo')return gate();var x=$('q4gp');if(x&&picker)x.innerHTML=Look.pics();var t=document.querySelector('.q4cp img');if(t)t.src=Look.src(Look.key(),1)}))return;var b=e.target.closest('[data-g]');if(!b)return;var a=b.dataset.g;
+async function click(e){var d=e.target.closest('[data-g]'),q=d&&d.dataset.g;if(q==='touch')return touch();if(q==='fp'&&bio&&!busy&&kept())return fpSignIn();
+ if(await Look.click(e,say,function(a){if(a==='photo')return gate();var x=$('q4gp');if(x&&picker)x.innerHTML=Look.pics();var t=document.querySelector('.q4cp img');if(t)t.src=Look.src(Look.key(),1)}))return;var b=e.target.closest('[data-g]');if(!b)return;var a=b.dataset.g;
  if(a==='show'){var p=$('g-pass'),h=p.type==='password';p.type=h?'text':'password';b.innerHTML=ic(h?'off':'eye');b.setAttribute('aria-label',h?'Hide password':'Show password');return}
  if(busy)return;
  if(a==='pics'){picker=!picker;b.setAttribute('aria-expanded',picker);$('q4gp').innerHTML=picker?Look.pics():'';if(picker)$('q4gp').scrollIntoView({block:'nearest',behavior:'smooth'});return}
@@ -243,9 +255,10 @@ async function pclick(e){if(await Look.click(e,psay,function(a){if(a==='photo'||
  if(a==='fp'){if(!lock()&&!bio){psay(why());return pdraw()}if(lock()){setLock(null);try{localStorage.removeItem(FSK(S.uid))}catch(x){}pwAsk=false;psay((APPLE?BN:'Fingerprint')+' is off.',true)}else{pwAsk=!pwAsk;psay(pwAsk?'Enter your password once, then touch the sensor.':'',true)}pdraw();if(pwAsk)$('q4pp').focus();return}
  if(a==='reset'){b.disabled=true;try{await post('sendOobCode',{requestType:'PASSWORD_RESET',email:S.email});psay('Link sent to '+S.email+'. Check spam too.',true)}catch(x){psay(human(x))}b.disabled=false;return}
  if(a==='out'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to sign out';return}signOut();note='You are signed out.';gate()}}
-async function fpOn(){var i=$('q4pp'),p=i&&i.value;if(!p)return psay(MSG.MISSING_PASSWORD);psay('Checking…',true);
- try{var r=await post('signInWithPassword',{email:S.email,password:p,returnSecureToken:true});take(r.idToken,r.refreshToken,r.expiresIn)}catch(x){return psay(human(x)===BAD?'Password is not correct.':human(x))}
- psay(APPLE?'Follow the '+BN+' message.':'Touch the sensor now.',true);var ok=await lockOn(p);if(ok&&S.tmp){delete S.tmp;save()}pwAsk=!ok;psay(ok?(APPLE?BN:'Fingerprint')+' is on.':'Not recognised. Try again.',ok);pdraw()}
+var okPw='',okAt=0;
+async function fpOn(){var i=$('q4pp'),p=i&&i.value;if(!p)return psay(MSG.MISSING_PASSWORD);if(askBusy())return;
+ if(p!==okPw||Date.now()-okAt>120000){psay('Checking…',true);try{var r=await post('signInWithPassword',{email:S.email,password:p,returnSecureToken:true});take(r.idToken,r.refreshToken,r.expiresIn)}catch(x){return psay(human(x)===BAD?'Password is not correct.':human(x))}okPw=p;okAt=Date.now()}
+ psay(APPLE?'Follow the '+BN+' message.':'Touch the sensor now.',true);var ok=await lockOn(p);if(ok&&S.tmp){delete S.tmp;save()}if(!ok){psay('Tap Continue once more, then follow the '+(APPLE?BN:'fingerprint')+' message.');return}okPw='';fails=0;pwAsk=false;psay((APPLE?BN:'Fingerprint')+' is on.',true);pdraw()}
 
 /* ---------- admin ---------- */
 var A={tab:'users',q:'',f:'all',sel:null,M:[],L:[],msg:'',ok:true,busy:false};
