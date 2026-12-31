@@ -19,7 +19,7 @@ const step=()=>{const c=N.controller;if(c)c.postMessage('more');if(!c||!g||(!g.i
 const go=()=>{clearInterval(t);t=setInterval(step,15000);step()};go();addEventListener('online',go);N.addEventListener('controllerchange',()=>setTimeout(step,500));
 N.addEventListener('message',e=>{if(e.data!=='q4saved')return;clearInterval(t);let old;try{old=localStorage.q4saved;localStorage.q4saved=1}catch(x){old=1}if(!old&&!seen++&&window.Q4&&Q4.toast)Q4.toast('Everything is saved on this device. The app also opens without internet.')});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}})</script>
-<script>window.Q4_VERSION='3.9.2';window.Q4_KEYID='93129691872a9c67'</script><script src="pictures.js"></script><script src="pack.js"></script><script src="firebase-config.js"></script><script src="icons.js"></script><script src="look.js"></script><script src="auth.js"></script>
+<script>window.Q4_VERSION='3.9.3';window.Q4_KEYID='93129691872a9c67'</script><script src="pictures.js"></script><script src="pack.js"></script><script src="firebase-config.js"></script><script src="icons.js"></script><script src="look.js"></script><script src="auth.js"></script>
 <style>
 /* VOICE   work tool for line pilots – calm, exact, night-flight-deck
    IDEA    the Q400 glass cockpit: black glass, EFIS cyan/green/amber/magenta, B612 lettering made for cockpit screens
@@ -1049,7 +1049,7 @@ html:not(.novaOn):not(.q4lock) body:has(#rd:not([hidden])) #nvFab{display:block}
   <button class="chip" id="acspin">Props idle</button><button class="chip on" id="aclabs">Labels</button></div></div>
  <div class="acstage"><canvas id="accv" aria-label="3D model of the Dash 8 Q400"></canvas><div id="aclab"></div><div id="acpre"></div><div id="accard" hidden></div>
   <div id="acmsg">Loading aircraft model…</div><div class="achint">Drag to look around · pinch or scroll to zoom · tap a dot</div></div>
- <p class="acnote">Exterior drawn in detail for this app from the AOM and photos of the real aircraft, in SKYWAY AERO colours. Flight deck and cabin: crew-supplied Blender model; flight-deck panels from the FlightSafety Q400 NextGen training poster. Shapes are representative – the AOM figures remain the reference.</p>
+ <p class="acnote">Exterior drawn in detail for this app from the AOM and photos of the real aircraft, in SKYWAY AERO colours. Flight deck and cabin built part by part from photos of real Q400s; panel lettering from the FlightSafety Q400 NextGen training poster. The displays show an example on the ground. Shapes are representative – the AOM figures remain the reference.</p>
 </div></section>
 <section class="view" id="v-fdx"><div class="wrap" id="fdxv">
  <div class="fdxtop"><h1>Flight-deck explorer</h1>
@@ -1654,7 +1654,7 @@ greet();
 <script>
 {
 const Q=window.Q4,{$,$$,esc,store}=Q,root=document.documentElement;
-const VER='3.9.2';
+const VER='3.9.3';
 const ver=()=>'v'+VER;
 
 /* ---------- display modes and text size ---------- */
@@ -2715,7 +2715,6 @@ return S;})();
 /* Systems explorer: x-ray Q400 with each system's components, routed lines and flow direction.
    Data: window.Q4SYSD (sysdata.js, from the AOM). Positions are schematic. */
 const Q=window.Q4,{$,$$,esc,store}=Q,D=window.Q4SYSD||[];
-const glbUrl=()=>window.Q4EMB&&Q4EMB.bin?Q4EMB.bin('vendor-q400.glb','model/gltf-binary'):'vendor-q400.glb';
 const need=src=>{const L=window.Q4ND=window.Q4ND||{};const first=src.includes('three.min')?null:src.includes('sys3d')?'vendor-real-real3d.js':'vendor-three.min.js';return L[src]||(L[src]=(first?need(first):Promise.resolve()).then(()=>new Promise((res,rej)=>{if(src.includes('GLTFLoader')&&window.THREE&&THREE.GLTFLoader)return res();if(src.includes('Orbit')&&window.THREE&&THREE.OrbitControls)return res();if(src.includes('RoomEnv')&&window.THREE&&THREE.RoomEnvironment)return res();if(src.includes('three.min')&&window.THREE)return res();if(src.includes('real3d')&&window.Q4R)return res();if(src.includes('sys3d')&&window.Q4R&&Q4R.part)return res();
  const s=document.createElement('script');if(window.Q4EMB){try{s.textContent=Q4EMB.text(src);document.head.appendChild(s);return res()}catch(e){return rej(e)}}s.async=false;s.src=src;s.onload=res;let k=0;s.onerror=()=>{if(k>3)return rej(new Error(src));k++;s.remove();setTimeout(()=>{const x=document.createElement('script');x.async=false;x.src=src+'?t='+k;x.onload=res;x.onerror=s.onerror;document.head.appendChild(x)},900*k)};document.head.appendChild(s)})).catch(e=>{delete L[src];throw e}))};
 let R,scene,cam,ctl,model,ghost=[],sysG=null,cur=null,sel=null,built=false,running=false,clock,flows=[],pick=[],labels=[],showLab=store.get('sxlab',innerWidth>700),showFlow=store.get('sxflow',true),tgt=null;
@@ -4199,10 +4198,8 @@ addEventListener('hashchange',()=>{if(location.hash==='#sim')Q.sim.show();else Q
 }
 
 {
-/* Aircraft 3D – exterior walkaround, flight deck and cabin, from the crew-supplied Blender model
-   (de-branded; cockpit panels re-textured from the FlightSafety Q400 NextGen training poster). */
+/* Aircraft 3D – exterior walkaround, flight deck and cabin, all built in code (vendor/real). */
 const Q=window.Q4,{$,$$,esc,store}=Q;
-const SCALE=1.467; /* model built at 0.68 scale: 1.467 brings it to the AOM length / span */
 const HOT={
  ext:[
   {id:'fd',l:'Flight deck',p:[.5,1.48,6.6],go:'fd'},
@@ -4219,29 +4216,24 @@ const HOT={
   {id:'apu',l:'Tail cone (APU, if fitted)',p:[0,1.66,-22.2],sys:'apu',q:'APU'},
   {id:'cab',l:'Passenger cabin',p:[1.42,1.05,-1.2],go:'cab'}],
  fd:[
-  {id:'ovh',l:'Overhead panel',p:[0,1.72,6.42],fdx:'ovh'},
-  {id:'gls',l:'Glareshield',p:[0,1.09,7.2],fdx:'gls'},
-  {id:'mip',l:'Main instrument panel',p:[0,0.75,7.26],fdx:'mip'},
-  {id:'ped',l:'Pedestal (FMS, ECP, ARCDU)',p:[0,0.5,6.95],fdx:'ped'},
-  {id:'pq',l:'Power and condition levers',p:[0,0.43,6.6],fdx:'pq'},
-  {id:'lsc',l:'Captain side console',p:[1.13,0.6,6.72],fdx:'lsc'},
-  {id:'rsc',l:'F/O side console',p:[-1.13,0.6,6.72],fdx:'rsc'}]};
+  {id:'ovh',l:'Overhead panel',p:[0,1.80,6.02],fdx:'ovh'},
+  {id:'gls',l:'Glareshield',p:[0,1.17,6.72],fdx:'gls'},
+  {id:'mip',l:'Main instrument panel',p:[0,.80,6.81],fdx:'mip'},
+  {id:'ped',l:'Pedestal (FMS, ECP, ARCDU)',p:[0,.55,6.62],fdx:'ped'},
+  {id:'pq',l:'Power and condition levers',p:[0,.60,6.34],fdx:'pq'},
+  {id:'lsc',l:'Captain side console',p:[1.0,.66,6.32],fdx:'lsc'},
+  {id:'rsc',l:'F/O side console',p:[-1.0,.66,6.32],fdx:'rsc'}]};
 const VIEWS={
  ext:{home:{p:[19,4.6,20],t:[0,1.5,-4.5]},Nose:{p:[6.4,2.7,13.4],t:[0.2,.75,6.2]},Propeller:{p:[10.5,2.9,3.2],t:[4.5,1.7,-3.6]},'Landing gear':{p:[9.6,.2,-2.6],t:[4.55,-.3,-6.6]},Wing:{p:[17,7,-15],t:[7,2.4,-6]},Tail:{p:[9,6.2,-32],t:[0,3.9,-20]},'From above':{p:[3,33,2],t:[0,2,-7]}},
- fd:{Captain:{p:[0.42,0.86,6.12],yaw:0,pitch:-14},'First officer':{p:[-0.42,0.86,6.12],yaw:0,pitch:-14},Overhead:{p:[0,0.65,6.15],yaw:0,pitch:62},Pedestal:{p:[0,0.95,6.05],yaw:0,pitch:-48},'Captain side':{p:[0.42,0.86,6.12],yaw:55,pitch:-30}},
- cab:{'Forward':{p:[0,0.62,3.2],yaw:180,pitch:-4},'Mid cabin':{p:[0,0.62,-6],yaw:180,pitch:-4},'Aft, looking forward':{p:[0,0.62,-15],yaw:0,pitch:-4}}};
+ fd:{Captain:{p:[.53,1.36,5.92],yaw:-4,pitch:-17},'First officer':{p:[-.53,1.36,5.92],yaw:4,pitch:-17},'Whole flight deck':{p:[0,1.50,4.98],yaw:0,pitch:-13},Overhead:{p:[0,1.34,5.78],yaw:0,pitch:58},Pedestal:{p:[0,1.35,5.95],yaw:0,pitch:-60},'Captain side':{p:[.50,1.36,5.95],yaw:58,pitch:-24},'Crew seats':{p:[0,1.52,6.45],yaw:180,pitch:-20}},
+ cab:{'Forward':{p:[0,1.46,2.95],yaw:180,pitch:-7},'Mid cabin':{p:[0,1.46,-5],yaw:180,pitch:-7},'Window seat':{p:[.90,1.22,-3.60],yaw:52,pitch:-8},'Aft, looking forward':{p:[0,1.46,-13.4],yaw:0,pitch:-7},'Front galley':{p:[0,1.46,1.9],yaw:-14,pitch:-6}}};
 let real=null,R,scene,cam,ctl,model,props=[],clock,mode='ext',raf=0,spin=store.get('acspin',1),labels=store.get('aclab',true),look={yaw:0,pitch:0},fov=60,booted=false,frame=0,sel=null;
 const need=src=>{const L=window.Q4ND=window.Q4ND||{};const first=src.includes('three.min')?null:src.includes('sys3d')?'vendor-real-real3d.js':'vendor-three.min.js';return L[src]||(L[src]=(first?need(first):Promise.resolve()).then(()=>new Promise((res,rej)=>{if(src.includes('GLTFLoader')&&window.THREE&&THREE.GLTFLoader)return res();if(src.includes('Orbit')&&window.THREE&&THREE.OrbitControls)return res();if(src.includes('RoomEnv')&&window.THREE&&THREE.RoomEnvironment)return res();if(src.includes('three.min')&&window.THREE)return res();if(src.includes('real3d')&&window.Q4R)return res();if(src.includes('sys3d')&&window.Q4R&&Q4R.part)return res();
  const s=document.createElement('script');if(window.Q4EMB){try{s.textContent=Q4EMB.text(src);document.head.appendChild(s);return res()}catch(e){return rej(e)}}s.async=false;s.src=src;s.onload=res;let k=0;s.onerror=()=>{if(k>3)return rej(new Error(src));k++;s.remove();setTimeout(()=>{const x=document.createElement('script');x.async=false;x.src=src+'?t='+k;x.onload=res;x.onerror=s.onerror;document.head.appendChild(x)},900*k)};document.head.appendChild(s)})).catch(e=>{delete L[src];throw e}))};
-const glbUrl=()=>window.Q4EMB&&Q4EMB.bin?Q4EMB.bin('vendor-q400.glb','model/gltf-binary'):'vendor-q400.glb';
 function skyTex(){const c=document.createElement('canvas');c.width=4;c.height=256;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#5d86b0');gr.addColorStop(.55,'#b9cfe1');gr.addColorStop(.56,'#9aa3a8');gr.addColorStop(1,'#5b6166');g.fillStyle=gr;g.fillRect(0,0,4,256);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
 function groundTex(){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');const gr=g.createRadialGradient(256,256,20,256,256,256);gr.addColorStop(0,'rgba(40,44,48,.55)');gr.addColorStop(.35,'rgba(70,76,82,.35)');gr.addColorStop(1,'rgba(70,76,82,0)');g.fillStyle=gr;g.fillRect(0,0,512,512);return new THREE.CanvasTexture(c)}
-function fixMaterials(){const plain=(m,c,r=.85)=>{m.map=null;m.normalMap=null;m.color.set(c);m.roughness=r;m.metalness=0;m.needsUpdate=true};
- model.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;const ms=[].concat(o.material);ms.forEach(m=>{
-  const n=m.name||'';m.userData.env=1;if(n==='Leather blue')plain(m,'#3b4148');else if(n==='fabrics 1')plain(m,'#22325a',.95);else if(n==='metal 1'){m.color.set('#8d96a0');m.roughness=.55;m.metalness=.3;m.userData.env=.5}else if(n==='Foam Panels Tubes')plain(m,'#d9d9d4',.9);else if(n==='floor')plain(m,'#4d5258');
-  else if(n==='fuselarge'){m.roughness=.38;m.metalness=.15}else if(n==='dash bored glow'||n==='dash bored'||n==='dash borasd above'){if(m.map){m.emissive=new THREE.Color('#ffffff');m.emissiveMap=m.map;m.emissiveIntensity=n==='dash bored glow'?.35:.06}m.roughness=.75;m.metalness=0;m.needsUpdate=true}})})}
 async function boot(){if(booted)return;booted=true;const st=$('#acmsg');
- try{await need('vendor-three.min.js');await need('vendor-GLTFLoader.js');await need('vendor-OrbitControls.js');await need('vendor-RoomEnvironment.js');await need('vendor-real-real3d.js')}catch(e){st.textContent='3D engine could not load.';return}
+ try{await need('vendor-three.min.js');await need('vendor-OrbitControls.js');await need('vendor-RoomEnvironment.js');await need('vendor-real-real3d.js')}catch(e){st.textContent='3D engine could not load.';return}
  const cv=$('#accv');R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});R.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth<700?1.75:2));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
  scene=new THREE.Scene();scene.background=new THREE.Color(0x9fb8cf);await new Promise(r=>setTimeout(r,30));
  const pm=new THREE.PMREMGenerator(R),room=pm.fromScene(new THREE.RoomEnvironment(),.04).texture;real=Q4R.exterior();scene.add(real);Q.acE={room};
@@ -4249,18 +4241,20 @@ async function boot(){if(booted)return;booted=true;const st=$('#acmsg');
  cam=new THREE.PerspectiveCamera(40,1,.3,600);ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.minDistance=2.2;ctl.maxDistance=62;ctl.maxPolarAngle=Math.PI*.51;ctl.target.set(0,1.6,-6);
  clock=new THREE.Clock();new ResizeObserver(size).observe(cv.parentElement);size();
  st.hidden=true;setMode(mode,true);loop()}
-let inside=null;function loadInside(){return inside||(inside=new Promise(done=>{const st=$('#acmsg');st.textContent='Loading flight deck and cabin…';st.hidden=false;
- const ld=new THREE.GLTFLoader();
- const urls=[glbUrl(),'/_blob/1fb5cf7a3e692ff0e87c89f5f3a7b335'];let ui=0;
- const tryLoad=()=>ld.load(urls[ui],ok,prog,()=>{ui++;if(ui<urls.length&&!window.Q4EMB)tryLoad();else st.textContent='Aircraft model could not load.'});
- const prog=x=>{if(x.total)st.textContent=`Loading flight deck and cabin… ${Math.round(x.loaded/x.total*100)} %`;else st.textContent=`Loading aircraft model… ${(x.loaded/1e6).toFixed(1)} MB`};
- const ok=g=>{model=g.scene;model.scale.setScalar(SCALE);model.traverse(o=>{if(/^(prop|spinner)_[LR]$/.test(o.name))props.push(o)});fixMaterials();scene.add(model);model.visible=mode!=='ext';lighting(mode);st.hidden=true;done()};
- tryLoad()}))}
+let inside=null;function loadInside(){return inside||(inside=new Promise(async done=>{const st=$('#acmsg');st.textContent='Loading flight deck and cabin…';st.hidden=false;
+ try{await need('vendor-real-deck3d.js');const u=window.Q4EMB&&Q4EMB.bin?Q4EMB.bin('vendor-real-deck.bin','application/octet-stream'):'vendor-real-deck.bin';
+  const L=await new Promise(r=>{const l=new THREE.FileLoader();l.setResponseType('arraybuffer');let n=0;const go=()=>l.load(u+(n&&!window.Q4EMB?'?t='+n:''),b=>r(new Uint8Array(b)),undefined,()=>{if(++n>4)r(null);else setTimeout(go,900*n)});go()});
+  st.textContent='Building flight deck and cabin…';await new Promise(r=>setTimeout(r,40));
+  const g=await new Promise(r=>{let d=0;const ok=()=>{if(!d&&m){d=1;r(m)}};const m=Q4D.build(L,()=>setTimeout(ok,0));setTimeout(ok,9000)});Q4D.env(Q.acE.room);model=g;scene.add(model);lighting(mode);st.hidden=true;done()}
+ catch(e){inside=null;st.textContent='The flight deck could not load. Check the internet and open it again.';done()}}))}
 function size(){if(!R)return;const el=$('#accv').parentElement;const w=el.clientWidth,h=el.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 function applyLook(){const y=look.yaw*Math.PI/180,p=look.pitch*Math.PI/180;const d=new THREE.Vector3(Math.sin(y)*Math.cos(p),Math.sin(p),Math.cos(y)*Math.cos(p));cam.lookAt(cam.position.clone().add(d))}
-function preset(name){const v=VIEWS[mode][name];if(!v)return;if(mode==='ext'){const tall=cam.aspect<1.02&&name==='home',v=tall?{p:[11.5,3.9,19.5],t:[.6,1.0,-1.5]}:VIEWS.ext[name],k=tall?1.12:cam.aspect<.75?1.9:cam.aspect<1.1?1.45:1,e=v.t.map((t,i)=>t+(v.p[i]-t)*(name==='home'||name==='From above'||name==='Wing'?k:1+(k-1)*.75));e[1]=Math.max(e[1],-.9);cam.position.set(...e);ctl.target.set(...v.t);ctl.update()}else cam.position.set(...v.p);if(mode==='ext'){}else{look.yaw=v.yaw;look.pitch=v.pitch;cam.fov=fov=mode==='fd'?62:66;cam.updateProjectionMatrix();applyLook()}
+function preset(name){const v=VIEWS[mode][name];if(!v)return;if(mode==='ext'){const tall=cam.aspect<1.02&&name==='home',v=tall?{p:[11.5,3.9,19.5],t:[.6,1.0,-1.5]}:VIEWS.ext[name],k=tall?1.12:cam.aspect<.75?1.9:cam.aspect<1.1?1.45:1,e=v.t.map((t,i)=>t+(v.p[i]-t)*(name==='home'||name==='From above'||name==='Wing'?k:1+(k-1)*.75));e[1]=Math.max(e[1],-.9);cam.position.set(...e);ctl.target.set(...v.t);ctl.update()}else cam.position.set(...v.p);if(mode==='ext'){}else{look.yaw=v.yaw;look.pitch=v.pitch;cam.fov=fov=cam.aspect<.8?76:mode==='fd'?62:66;cam.updateProjectionMatrix();applyLook()}
  $$('#acpre .chip').forEach(b=>b.classList.toggle('on',b.dataset.pre===name))}
-function lighting(m){if(!R)return;const ext=m==='ext';real.visible=ext;if(model)model.visible=!ext;scene.environment=ext?Q.acE.day:Q.acE.room;R.toneMappingExposure=ext?.9:.78;Q.acL.sun.intensity=ext?2.05:.5;Q.acL.hemi.intensity=ext?0:.75;Q.acA.ground.position.y=ext?Q4R.GY:-1.8;cam.near=ext?.3:.03;cam.updateProjectionMatrix();if(model)model.traverse(o=>{if(o.isMesh)[].concat(o.material).forEach(mt=>{mt.envMapIntensity=ext?1:(mt.name==='fuselarge'?.6:.28*(mt.userData.env||1))})})}
+/* from inside, only the parts of the aircraft that you really see through the windows are drawn */
+const OUT=/^r_(wing|spoil|nac|boot|burnt|chin|tyre|hub|strut)$/;
+function lighting(m){if(!R)return;const ext=m==='ext';real.visible=true;real.children.forEach(o=>{o.visible=ext||!o.name||OUT.test(o.name)});if(model){model.visible=!ext;model.children.forEach(o=>{o.visible=(o.name==='deck')===(m==='fd')})}
+ scene.environment=Q.acE.day;R.toneMappingExposure=ext?.9:1;Q.acL.sun.intensity=2.05;Q.acL.hemi.intensity=0;Q.acA.ground.position.y=Q4R.GY;cam.near=ext?.3:.03;cam.updateProjectionMatrix();R.shadowMap.needsUpdate=true}
 function setMode(m,first){mode=m;if(!R)return;if(m!=='ext')loadInside();lighting(m);store.set('acmode',m);$$('[data-acm]').forEach(b=>b.classList.toggle('on',b.dataset.acm===m));closeCard();
  ctl.enabled=m==='ext';if(m==='ext'){cam.fov=40;cam.updateProjectionMatrix();ctl.minDistance=2.2}
  const P=Object.keys(VIEWS[m]);$('#acpre').innerHTML=P.map(n=>`<button class="chip" data-pre="${n}">${n==='home'?'Whole aircraft':n}</button>`).join('');
@@ -4275,14 +4269,16 @@ function placeLabels(){if(!labels||(mode==='ext'?!real:!model))return;const el=$
   if(mode!=='ext')b.dataset.occ='';
   b.style.transform=`translate(${(q.x+1)/2*w}px,${(1-q.y)/2*h}px)`;b.classList.toggle('off',!vis);b.classList.toggle('occ',b.dataset.occ==='1');b._p=vis&&b.dataset.occ!=='1'?[(q.x+1)/2*w,(1-q.y)/2*h]:null});if(frame%10===0){const u=[];document.querySelectorAll('#aclab .acl').forEach(b=>{const t=b.querySelector('.tx');if(!b._p){return}const W=(t.offsetWidth||b._w||80);b._w=W;const x=b._p[0]+14,y=b._p[1]-12,k=u.some(a=>x<a[0]+a[2]+4&&x+W>a[0]&&Math.abs(y-a[1])<25)||x+W>w;t.style.visibility=k?'hidden':'';if(!k)u.push([x,y,W])})}}
 function loop(){cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);if(document.hidden||location.hash!=='#aircraft')return;const dt=Math.min(.05,clock.getDelta());frame++;
- if(mode==='ext'){Q4R.spin(real,spin,dt);R.shadowMap.autoUpdate=false;if(frame<90||(spin===1&&frame%2===0)||frame%60===0)R.shadowMap.needsUpdate=true}else R.shadowMap.autoUpdate=true;if(mode==='ext'){}else if(spin){const w=spin===2?18:7;props.forEach(o=>{o.rotation.z+=w*dt})}
+ Q4R.spin(real,spin,dt);R.shadowMap.autoUpdate=false;if(mode==='ext'?frame<90||(spin===1&&frame%2===0)||frame%60===0:frame%120===0)R.shadowMap.needsUpdate=true;
  if(mode==='ext')ctl.update();R.render(scene,cam);placeLabels()}
 /* look-around for flight deck and cabin */
-let drag=null,pinch=0;
-function onDown(e){if(mode==='ext')return;drag={x:e.clientX,y:e.clientY,yaw:look.yaw,pitch:look.pitch};e.target.setPointerCapture&&e.target.setPointerCapture(e.pointerId)}
-function onMove(e){if(!drag||mode==='ext')return;const k=fov/($('#accv').clientHeight||600);look.yaw=drag.yaw-(e.clientX-drag.x)*k;look.pitch=Math.max(-80,Math.min(80,drag.pitch+(e.clientY-drag.y)*k));applyLook()}
-function onUp(){drag=null}
-function onWheel(e){if(mode==='ext')return;e.preventDefault();fov=Math.max(25,Math.min(85,fov+e.deltaY*.03));cam.fov=fov;cam.updateProjectionMatrix()}
+let drag=null,pinch=0;const pts=new Map();
+const zoom=f=>{fov=Math.max(18,Math.min(88,f));cam.fov=fov;cam.updateProjectionMatrix()},gap=()=>{const[a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1};
+function onDown(e){if(mode==='ext')return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});try{e.target.setPointerCapture(e.pointerId)}catch(x){}
+ if(pts.size===2){drag=null;pinch=gap()*fov}else if(pts.size===1)drag={x:e.clientX,y:e.clientY,yaw:look.yaw,pitch:look.pitch}}
+function onMove(e){if(mode==='ext'||!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2&&pinch){zoom(pinch/gap());return}if(!drag)return;const k=fov/($('#accv').clientHeight||600);look.yaw=drag.yaw+(e.clientX-drag.x)*k;look.pitch=Math.max(-80,Math.min(80,drag.pitch+(e.clientY-drag.y)*k));applyLook()}
+function onUp(e){pts.delete(e.pointerId);pinch=0;const r=[...pts.values()][0];drag=r?{x:r.x,y:r.y,yaw:look.yaw,pitch:look.pitch}:null}
+function onWheel(e){if(mode==='ext')return;e.preventDefault();zoom(fov+e.deltaY*.03)}
 /* info card */
 function openCard(h){sel=h;const s=h.sys&&Q.C?Q.C.systems.find(x=>x.id===h.sys):null;
  $('#accard').innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><h3 style="margin:0">${esc(h.l)}</h3><button class="btn sm" data-acx>Close</button></div>
