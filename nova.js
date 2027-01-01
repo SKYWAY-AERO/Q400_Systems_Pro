@@ -79,7 +79,7 @@ window.addEventListener('popstate',function(){if(!PN||PN.hidden||PN.classList.co
 Q.nova=function(q,talk){var had=!!ui(),p=show();if(had&&talk&&!q)return ui().listen();p.then(function(){var u=ui();if(!u)return;if(q)u.ask(q);else if(talk)u.listen()},function(){})};
 
 /* ---------- the manuals and limits, on this device ---------- */
-var SECT={home:'Home',systems:'System notes',sysx:'Systems 3D',proc:'Procedures',lib:'Library',qrh:'QRH',brief:'Briefing',tools:'Tools',limits:'Limitations',trainer:'Start trainer',sim:'Simulator',aircraft:'Aircraft 3D',fdx:'Flight deck',library:'Text search'};
+var SECT={home:'Home',systems:'System notes',sysx:'Systems 3D',sbrief:'Systems briefing',proc:'Procedures',lib:'Library',qrh:'QRH',brief:'Briefing',tools:'Tools',limits:'Limitations',trainer:'Start trainer',sim:'Simulator',aircraft:'Aircraft 3D',fdx:'Flight deck',library:'Text search'};
 var NAMES=[['fdx',/^(3 ?d )?flight ?deck$|^cockpit$/],['trainer',/^(engine )?start trainer$|^trainer$/],['sim',/^(procedures? )?simulator$/],['sysx',/^systems?( 3 ?d| explorer)?$/],['systems',/^systems? notes?$/],['aircraft',/^(3 ?d )?aircraft( 3 ?d)?$/],['proc',/^procedures?$/],['limits',/^limit(s|ations?)$/],['qrh',/^q ?r ?h$|^quick reference( handbook)?$/],['brief',/^briefings?$/],['tools',/^tools?$/],['library',/^(full )?text search$/],['lib',/^library$|^manuals$/],['home',/^home( page)?$/]];
 var DOC=/\b(aom|qrh|sop|afm|mel|ptm|perf|fms|esm|msl|speed|tech|fosl)\b/,DN=function(d){return Q.docName(d)};
 function doc(d){d=String(d||'').toLowerCase();return Q.C&&Q.C.catalog.some(function(x){return x.id===d})?d:''}

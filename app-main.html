@@ -20,7 +20,7 @@ const go=()=>{clearInterval(t);t=setInterval(step,15000);step()};go();addEventLi
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&g&&Date.now()-chk>120000){chk=Date.now();g.update().catch(()=>{})}});
 N.addEventListener('message',e=>{if(e.data!=='q4saved')return;clearInterval(t);let old;try{old=localStorage.q4saved;localStorage.q4saved=1}catch(x){old=1}if(!old&&!seen++&&window.Q4&&Q4.toast)Q4.toast('Everything is saved on this device. The app also opens without internet.')});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}})</script>
-<script>window.Q4_VERSION='3.9.7';window.Q4_KEYID='93129691872a9c67'</script><script src="pictures.js"></script><script src="pack.js"></script><script src="firebase-config.js"></script><script src="icons.js"></script><script src="look.js"></script><script src="auth.js"></script>
+<script>window.Q4_VERSION='3.9.8';window.Q4_KEYID='93129691872a9c67'</script><script src="pictures.js"></script><script src="pack.js"></script><script src="firebase-config.js"></script><script src="icons.js"></script><script src="look.js"></script><script src="auth.js"></script>
 <style>
 /* VOICE   work tool for line pilots – calm, exact, night-flight-deck
    IDEA    the Q400 glass cockpit: black glass, EFIS cyan/green/amber/magenta, B612 lettering made for cockpit screens
@@ -1092,6 +1092,7 @@ html:not(.novaOn):not(.q4lock) body:has(#rd:not([hidden])) #nvFab{display:block}
  <div class="libtop"><div><h1>Technical library</h1><p class="dim">19 manuals, organised by source. Pages are reflowed for reading, with the original page one tap away.</p></div></div>
  <div id="libshelf"></div>
 </div></section>
+<section class="view" id="v-sbrief"><div class="wrap" id="sbbox"></div></section>
 <section class="view" id="v-proc"><div class="wrap">
  <h1>Procedures</h1>
  <p class="dim">QRH, SOP, the emergency simulator, memory drills and the start trainer, linked together. Training aid: the QRH and SOP are the authority.</p>
@@ -1163,7 +1164,7 @@ W.docName=id=>(C.catalog.find(d=>d.id===id)||{}).short||id.toUpperCase();
 W.cite=(doc,n,label)=>`${W.docName(doc)} ${label?label+' · ':''}p${n}`;
 
 /* ---------- router ---------- */
-const views=['home','sysx','proc','lib','systems','aircraft','deck','fdx','qrh','brief','tools','limits','trainer','sim','library','ask'];
+const views=['home','sysx','sbrief','proc','lib','systems','aircraft','deck','fdx','qrh','brief','tools','limits','trainer','sim','library','ask'];
 function route(){const h=(location.hash||'#home').slice(1);const v=views.includes(h)?h:'home';
  $$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('#rail a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
  $('#main').scrollTop=0;if(v==='systems'&&W.sys3d)W.sys3d.show();else if(W.sys3d)W.sys3d.hide();if(v==='sysx'&&W.sysx)W.sysx.show();else if(W.sysx)W.sysx.hide();if(v==='trainer'&&W.trainer)W.trainer.show();if(v==='ask'&&W.nova)W.nova()}
@@ -1672,7 +1673,7 @@ greet();
 <script>
 {
 const Q=window.Q4,{$,$$,esc,store}=Q,root=document.documentElement;
-const VER='3.9.7';
+const VER='3.9.8';
 const ver=()=>'v'+VER;
 
 /* ---------- display modes and text size ---------- */
@@ -1685,7 +1686,7 @@ function applyMode(){const m=effMode();root.dataset.mode=m;root.style.setPropert
 applyMode();setInterval(()=>{if(mode==='auto')applyMode()},60000);
 
 /* ---------- menu + display sheet ---------- */
-const VIEWS=[['home','Home'],['sysx','Systems 3D'],['proc','Procedures'],['lib','Library'],['systems','System notes'],['aircraft','Aircraft 3D'],['qrh','QRH · SOP'],['brief','Briefing'],['tools','Tools'],['limits','Limitations'],['trainer','Start trainer'],['sim','Simulator'],['library','Full-text search'],['ask','Nova']];
+const VIEWS=[['home','Home'],['sysx','Systems 3D'],['sbrief','Systems briefing'],['proc','Procedures'],['lib','Library'],['systems','System notes'],['aircraft','Aircraft 3D'],['qrh','QRH · SOP'],['brief','Briefing'],['tools','Tools'],['limits','Limitations'],['trainer','Start trainer'],['sim','Simulator'],['library','Full-text search'],['ask','Nova']];
 const vname=v=>(VIEWS.find(x=>x[0]===v)||[,v])[1];
 const sheet=document.createElement('div');sheet.id='sheet';sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');sheet.setAttribute('aria-label','Menu and display');document.body.appendChild(sheet);
 const icon=v=>Q4Look.icon(v);
@@ -2834,7 +2835,7 @@ const sysInfo=id=>(Q.C&&Q.C.systems||[]).find(s=>s.id===id);
 function chips(){$('#sxtabs').innerHTML=D.map(s=>`<button class="sxt ${cur&&s.id===cur.id?'on':''}" data-sxs="${s.id}" style="--c:${s.color}">${Q4Look.icon(s.id)}${esc(s.name)}</button>`).join('')}
 function figs(s){return (s.fig||[]).map(p=>`<button class="sxfig" data-aom="${p}">AOM p.${p}</button>`).join('')}
 function sheetSys(){const s=cur,info=sysInfo(s.id);const grp={};s.comps.forEach(c=>(grp[c.grp||'Components']=grp[c.grp||'Components']||[]).push(c));
- $('#sxcard').innerHTML=`<div class="sxh"><span class="sxb" style="--c:${s.color}">${esc(s.short)}</span><span class="mono dim">AOM ${esc(s.ch)}</span></div><h2>${esc(s.name)}</h2><p class="sxintro">${esc(s.intro)}</p>
+ $('#sxcard').innerHTML=`<div class="sxh"><span class="sxb" style="--c:${s.color}">${esc(s.short)}</span><span class="mono dim">AOM ${esc(s.ch)}</span></div><h2>${esc(s.name)}</h2><p class="sxintro">${esc(s.intro)}</p><div class="sxacts" style="margin:12px 0 4px"><button class="btn sm pri" data-sb="${s.id}">Briefing${(window.Q4BRIEF||[]).some(b=>b.id===s.id&&b.v)?' and video':''}</button></div>
  ${(s.legend||[]).length?`<div class="sxleg">${s.legend.map(l=>`<span><i style="background:${l[2]}"></i>${esc(l[1])}</span>`).join('')}<span><i class="dot"></i>Flow direction</span></div>`:''}
  <h4>Components (${s.comps.length})</h4>${Object.entries(grp).map(([g,cs])=>`<div class="sxg"><b>${esc(g)}</b><div class="sxcl">${cs.map(c=>`<button data-sxc="${c.id}" style="--c:${c.c||s.color}"><i></i>${esc(c.name)}</button>`).join('')}</div></div>`).join('')}
  ${info&&info.keys?`<h4>Key numbers</h4><div class="sxkeys">${info.keys.map(k=>`<div><span>${esc(k[0])}</span><b>${esc(k[1])}</b><small>AOM ${esc(k[2])}</small></div>`).join('')}</div>`:''}
@@ -5386,6 +5387,6 @@ render();
 <%script type="text/plain" id="pdfmain"><%/script>
 <%script type="text/plain" id="pdfworker"><%/script></body></html>
 </script>
-<script src="nova.js"></script>
+<script src="briefs.js"></script><script src="nova.js"></script>
 <script>(function(){var q=document.getElementById('q');if(!q)return;var full=q.placeholder,f=function(){q.placeholder=innerWidth<720?'Search':full};f();addEventListener('resize',f)})()</script></body>
 </html>
