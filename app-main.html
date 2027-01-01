@@ -20,7 +20,7 @@ const go=()=>{clearInterval(t);t=setInterval(step,15000);step()};go();addEventLi
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&g&&Date.now()-chk>120000){chk=Date.now();g.update().catch(()=>{})}});
 N.addEventListener('message',e=>{if(e.data!=='q4saved')return;clearInterval(t);let old;try{old=localStorage.q4saved;localStorage.q4saved=1}catch(x){old=1}if(!old&&!seen++&&window.Q4&&Q4.toast)Q4.toast('Everything is saved on this device. The app also opens without internet.')});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}})</script>
-<script>window.Q4_VERSION='4.0.0';window.Q4_KEYID='93129691872a9c67'</script><script src="pictures.js"></script><script src="pack.js"></script><script src="firebase-config.js"></script><script src="icons.js"></script><script src="look.js"></script><script src="auth.js"></script>
+<script>window.Q4_VERSION='4.0.1';window.Q4_KEYID='93129691872a9c67'</script><script src="pictures.js"></script><script src="pack.js"></script><script src="firebase-config.js"></script><script src="icons.js"></script><script src="look.js"></script><script src="auth.js"></script>
 <style>
 /* VOICE   work tool for line pilots – calm, exact, night-flight-deck
    IDEA    the Q400 glass cockpit: black glass, EFIS cyan/green/amber/magenta, B612 lettering made for cockpit screens
@@ -1673,7 +1673,7 @@ greet();
 <script>
 {
 const Q=window.Q4,{$,$$,esc,store}=Q,root=document.documentElement;
-const VER='4.0.0';
+const VER='4.0.1';
 const ver=()=>'v'+VER;
 
 /* ---------- display modes and text size ---------- */
@@ -2844,7 +2844,7 @@ function sheetSys(){const s=cur,info=sysInfo(s.id);const grp={};s.comps.forEach(
  <p class="sxnote">Text from the AOM ${esc(s.ch)} with references. 3D parts are drawn for training from the AOM descriptions and figures. Positions show the right zone, not exact stations.</p>`;$('#sxcard').scrollTop=0}
 function openComp(id){const c=byId(id);if(!c)return;if(c.sys!==cur){show(c.sys.id)}if(ext)setExt(false,true);sel=id;const s=c.sys;focus(c);
  const lk=(c.links||[]).map(byId).filter(Boolean);const lim=(c.lim||[]);
- $('#sxcard').innerHTML=`<button class="sxback" data-sxback>‹ ${esc(s.name)}</button><div class="sxh"><span class="sxb" style="--c:${c.c||s.color}">${esc(s.short)}</span><span class="mono dim">AOM ${esc(c.ref||s.ch)}</span></div><h2>${esc(c.name)}</h2>
+ $('#sxcard').innerHTML=`<button class="sxback" data-sxback>‹ ${esc(s.name)}</button><div class="sxh"><span class="sxb" style="--c:${c.c||s.color}">${esc(s.short)}</span><span class="mono dim">AOM ${esc(c.ref||s.ch)}</span></div><h2>${esc(c.name)}</h2>${window.Q4PHOTO?Q4PHOTO(s.id,c.id):""}
  <p class="sxloc"><span>Location</span>${esc(c.loc||'')}</p>
  <h4>How it works</h4><ul class="sxul">${(c.desc||[]).map(d=>`<li>${esc(d)}</li>`).join('')}</ul>
  ${c.cas&&c.cas.length?`<h4>Caution / warning lights</h4><div class="sxcas">${c.cas.map(x=>`<span class="${/FIRE|WARN|CABIN PRESS|SMOKE/.test(x)?'w':''}">${esc(x)}</span>`).join('')}</div>`:''}
