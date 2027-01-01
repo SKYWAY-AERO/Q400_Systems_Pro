@@ -7,6 +7,7 @@ var n=document.getElementById('sname');if(n){document.addEventListener('q4system
  addEventListener('hashchange',function(){var i=location.hash.slice(1);if(window.Q4STAGE&&document.querySelector('.rail [data-sys="'+i+'"]'))Q4STAGE.system(i)})}
 try{var r=navigator.serviceWorker&&navigator.serviceWorker.getRegistrations();r&&r.then(function(l){l.forEach(function(x){if(new URL(x.scope).pathname===new URL('./',location.href).pathname)setTimeout(function(){x.update()},30000)})}).catch(function(){})}catch(e){}
 })();
-/* pictures further down are fetched ahead, two at a time, in reading order, once the first screen is ready */
-(function(){var L=[],busy=0;function ahead(){while(busy<2&&L.length){var i=L.shift();if(i.complete&&i.naturalWidth)continue;busy++;(function(i){var t,done=function(){if(!t)return;clearTimeout(t);t=0;busy--;ahead()};t=setTimeout(done,20000);i.addEventListener('load',done,{once:true});i.addEventListener('error',done,{once:true});i.loading='eager'})(i)}}
-addEventListener('load',function(){setTimeout(function(){L=[].slice.call(document.querySelectorAll('img[loading=lazy]'));ahead()},window.Q4GOT?2500:600)})})();
+/* pictures further down are fetched ahead, two at a time; the ones nearest to the reader first */
+(function(){var L=[],busy=0;function pick(){var b=-1,m=1e9;L.forEach(function(i,k){var r=i.getBoundingClientRect(),d=r.top>=-200?r.top:4000-r.top;if(d<m){m=d;b=k}});return L.splice(b,1)[0]}
+function ahead(){L=L.filter(function(i){return !(i.complete&&i.naturalWidth)&&i.offsetWidth});while(busy<2&&L.length){busy++;(function(i){var t,done=function(){if(!t)return;clearTimeout(t);t=0;busy--;ahead()};t=setTimeout(done,20000);i.addEventListener('load',done,{once:true});i.addEventListener('error',done,{once:true});i.loading='eager'})(pick())}}
+addEventListener('load',function(){setTimeout(function(){L=[].slice.call(document.querySelectorAll('img[loading=lazy]'));ahead()},document.documentElement.classList.contains('lite')?300:window.Q4GOT?2500:600)})})();

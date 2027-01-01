@@ -20,7 +20,7 @@ const go=()=>{clearInterval(t);t=setInterval(step,15000);step()};go();addEventLi
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&g&&Date.now()-chk>120000){chk=Date.now();g.update().catch(()=>{})}});
 N.addEventListener('message',e=>{if(e.data!=='q4saved')return;clearInterval(t);let old;try{old=localStorage.q4saved;localStorage.q4saved=1}catch(x){old=1}if(!old&&!seen++&&window.Q4&&Q4.toast)Q4.toast('Everything is saved on this device. The app also opens without internet.')});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}})</script>
-<script>window.Q4_VERSION='3.9.6';window.Q4_KEYID='93129691872a9c67'</script><script src="pictures.js"></script><script src="pack.js"></script><script src="firebase-config.js"></script><script src="icons.js"></script><script src="look.js"></script><script src="auth.js"></script>
+<script>window.Q4_VERSION='3.9.7';window.Q4_KEYID='93129691872a9c67'</script><script src="pictures.js"></script><script src="pack.js"></script><script src="firebase-config.js"></script><script src="icons.js"></script><script src="look.js"></script><script src="auth.js"></script>
 <style>
 /* VOICE   work tool for line pilots – calm, exact, night-flight-deck
    IDEA    the Q400 glass cockpit: black glass, EFIS cyan/green/amber/magenta, B612 lettering made for cockpit screens
@@ -578,7 +578,11 @@ html[data-mode=day] .acstage{filter:invert(1) hue-rotate(180deg)}
 @media (orientation:landscape) and (max-height:560px){html .fdxgrid{grid-template-columns:minmax(0,1fr) 280px}html #fdxvp{height:calc(var(--vvh,100vh) - 150px);min-height:220px}}
 html[data-mode=day] #fdxvp,html[data-mode=day] .fdxpic{filter:invert(1) hue-rotate(180deg)}
 </style>
-</head>
+<style id="q4size">
+@media(max-width:720px){.lcat.stack td{width:auto!important;max-width:none!important}.lcat.stack td:first-child{display:block;font-weight:700;padding-bottom:4px}.lcat.stack td:first-child:before{display:none!important}}
+@media(max-width:420px){#v-tools table.rwy{width:100%;font-size:12.5px}#v-tools table.rwy td,#v-tools table.rwy th{padding-left:5px;padding-right:5px}#v-tools .tg,#v-tools .card{min-width:0}#v-tools .tg>*{min-width:0;overflow-x:auto}}
+@media(max-height:520px) and (orientation:landscape){.simgrid{grid-template-columns:minmax(0,1fr)!important}}
+</style></head>
 <style>
 /* sign-in, members, credit */
 html.q4lock body>*:not(#q4gate):not(#q4crop){visibility:hidden!important}
@@ -1668,7 +1672,7 @@ greet();
 <script>
 {
 const Q=window.Q4,{$,$$,esc,store}=Q,root=document.documentElement;
-const VER='3.9.6';
+const VER='3.9.7';
 const ver=()=>'v'+VER;
 
 /* ---------- display modes and text size ---------- */
@@ -5383,5 +5387,5 @@ render();
 <%script type="text/plain" id="pdfworker"><%/script></body></html>
 </script>
 <script src="nova.js"></script>
-</body>
+<script>(function(){var q=document.getElementById('q');if(!q)return;var full=q.placeholder,f=function(){q.placeholder=innerWidth<720?'Search':full};f();addEventListener('resize',f)})()</script></body>
 </html>
