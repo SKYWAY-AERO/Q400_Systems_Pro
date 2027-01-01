@@ -1,0 +1,14 @@
+{
+  "name": "q400-support",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "deploy": "wrangler deploy" },
+  "devDependencies": { "wrangler": "^4.0.0" },
+  "cloudflare": {
+    "bindings": {
+      "TELEGRAM_TOKEN": { "description": "The token that @BotFather gave you" },
+      "OWNER_ID": { "description": "Your own Telegram number. If you do not know it, type 0 and change it later" }
+    }
+  }
+}
