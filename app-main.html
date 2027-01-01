@@ -20,7 +20,7 @@ const go=()=>{clearInterval(t);t=setInterval(step,15000);step()};go();addEventLi
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&g&&Date.now()-chk>120000){chk=Date.now();g.update().catch(()=>{})}});
 N.addEventListener('message',e=>{if(e.data!=='q4saved')return;clearInterval(t);let old;try{old=localStorage.q4saved;localStorage.q4saved=1}catch(x){old=1}if(!old&&!seen++&&window.Q4&&Q4.toast)Q4.toast('Everything is saved on this device. The app also opens without internet.')});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}})</script>
-<script>window.Q4_VERSION='3.9.8';window.Q4_KEYID='93129691872a9c67'</script><script src="pictures.js"></script><script src="pack.js"></script><script src="firebase-config.js"></script><script src="icons.js"></script><script src="look.js"></script><script src="auth.js"></script>
+<script>window.Q4_VERSION='3.9.9';window.Q4_KEYID='93129691872a9c67'</script><script src="pictures.js"></script><script src="pack.js"></script><script src="firebase-config.js"></script><script src="icons.js"></script><script src="look.js"></script><script src="auth.js"></script>
 <style>
 /* VOICE   work tool for line pilots – calm, exact, night-flight-deck
    IDEA    the Q400 glass cockpit: black glass, EFIS cyan/green/amber/magenta, B612 lettering made for cockpit screens
@@ -1673,7 +1673,7 @@ greet();
 <script>
 {
 const Q=window.Q4,{$,$$,esc,store}=Q,root=document.documentElement;
-const VER='3.9.8';
+const VER='3.9.9';
 const ver=()=>'v'+VER;
 
 /* ---------- display modes and text size ---------- */
